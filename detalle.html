@@ -7,8 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2" type="image/x-icon">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
 <style>
   html { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in-out; }
   html.loaded { visibility: visible; opacity: 1; }
@@ -96,64 +99,77 @@
     <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <!-- GCM Finance System -->
+    <link rel="stylesheet" href="gcm-finance.css"/>
+    <script src="gcm-finance.js"></script>
+    <script src="gcm-financiamiento-ui.js"></script>
 </head>
 <body class="bg-surface font-body text-on-surface">
-<!-- TopNavBar -->
-<header class="fixed top-0 w-full z-50 bg-white/70 dark:bg-zinc-950/70 backdrop-blur-lg shadow-[0_20px_40px_rgba(26,28,28,0.06)]">
-<div class="flex justify-between items-center pl-6 md:pl-12 pr-6 md:pr-8 h-[69px] max-w-screen-2xl mx-auto">
+<!-- TopNavBar Unificado GCM -->
+<nav class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-xl border-b border-zinc-200/70 shadow-[0_10px_30px_rgba(26,28,28,0.04)]">
+<div class="flex justify-between items-center px-5 md:px-10 h-[68px] max-w-screen-2xl mx-auto">
 <div class="font-headline z-50">
     <a href="index.html" class="flex flex-col items-start leading-none">
         <div class="flex items-center">
             <span class="text-primary font-black text-xl mr-0.5" style="color: rgb(255, 87, 34);">//</span>
-            <span class="text-zinc-900 dark:text-zinc-50 font-black text-xl tracking-tighter italic">GCM</span>
+            <span class="text-zinc-900 font-black text-xl tracking-tighter">GCM</span>
         </div>
-        <span class="text-primary font-bold text-[10px] tracking-[0.1em] mt-0 ml-1" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
+        <span class="text-primary font-bold text-[10px] tracking-[0.1em] mt-0 ml-0" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
     </a>
 </div>
-<nav class="hidden lg:flex gap-[45px] font-headline tracking-tight text-sm items-center">
-<a class="text-orange-700 dark:text-orange-500 border-b-2 border-orange-700 pb-1 hover:opacity-80 transition-all duration-300" href="catalogo.html" style="">Inventario</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 transition-all duration-300" href="ofertas.html">
-    <div class="flex flex-col items-center leading-[0.85]">
-        <span>Ofertas</span>
-        <span>Especiales</span>
-    </div>
-</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 transition-all duration-300" href="financiamiento.html" style="">Financiamiento</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 transition-all duration-300" href="servicios.html" style="">Servicios</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 transition-all duration-300" href="testimonios.html" style="">Nosotros</a>
+<div class="hidden lg:flex gap-8 xl:gap-10 items-center text-sm font-semibold font-headline tracking-tight">
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="index.html">Inicio</a>
+    <a class="text-[#B02F00] font-bold border-b-2 border-[#FF5722] pb-1 transition-colors whitespace-nowrap" href="catalogo.html">Inventario</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="ofertas.html">Ofertas Especiales</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="financiamiento.html">Financiamiento</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="servicios.html">Servicios</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="testimonios.html">Nosotros</a>
+</div>
+<div class="hidden lg:flex items-center gap-3 border-l border-zinc-200 pl-5">
+    <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Ubicación en Durango">
+        <span class="material-symbols-outlined text-[18px]">location_on</span>
+        <span>Ubicación</span>
+    </a>
+    <a href="login.html" class="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Panel Admin">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+    </a>
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl text-xs font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 duration-200 transition-all shadow-md shadow-primary/20 whitespace-nowrap">
+        Prueba de Manejo
+    </a>
+</div>
+<!-- Mobile Actions (Limpio y ordenado) -->
+<div class="flex lg:hidden items-center gap-2.5 z-50">
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-3.5 py-2 rounded-lg text-[11px] font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 transition-all">
+        Agendar
+    </a>
+    <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" class="w-10 h-10 rounded-xl bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-800 focus:outline-none transition-colors">
+        <span class="material-symbols-outlined text-2xl">menu</span>
+    </button>
+</div>
+</div>
 </nav>
-<div class="hidden lg:flex items-center gap-6 border-l border-zinc-200 pl-6 ml-4">
-<a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all" style="" title="Ubicación">location_on</a>
-<a href="login.html" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all" style="" title="Panel Admin">person</a>
-<a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg text-sm font-bold hover:bg-primary-container active:scale-95 duration-200 transition-all shadow-lg shadow-primary/20" style="">
-                    Prueba de Manejo
-                </a>
-</div>
-<!-- Mobile Actions -->
-<div class="flex lg:hidden items-center gap-4 z-50">
-    <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all">location_on</a>
-    <a href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all">chat</a>
-    <button id="mobile-menu-btn" class="material-symbols-outlined text-3xl text-zinc-800 focus:outline-none">menu</button>
-    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-primary-container active:scale-95 transition-all">Agendar</a>
-</div>
-</div>
-</header>
 
 <!-- Mobile Menu Overlay -->
 <div id="mobile-menu" class="fixed inset-0 bg-white/95 backdrop-blur-xl z-[60] flex flex-col pt-24 px-8 pb-8 transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden">
-    <button id="close-menu-btn" class="absolute top-6 right-6 material-symbols-outlined text-3xl text-zinc-800 focus:outline-none">close</button>
-    <div class="flex flex-col gap-6 text-2xl font-black font-headline tracking-tighter mt-8">
-        <a href="catalogo.html" class="text-orange-600 border-b border-zinc-100 pb-4">Inventario</a>
-        <a href="ofertas.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Ofertas Especiales</a>
-        <a href="financiamiento.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Financiamiento</a>
-        <a href="servicios.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Servicios</a>
-        <a href="testimonios.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Nosotros</a>
+    <button id="close-menu-btn" type="button" aria-label="Cerrar menú" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-800 focus:outline-none">
+        <span class="material-symbols-outlined text-2xl">close</span>
+    </button>
+    <div class="flex flex-col gap-5 text-xl font-black font-headline tracking-tight mt-4">
+        <a href="index.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Inicio</a>
+        <a href="catalogo.html" class="text-orange-600 border-b border-zinc-100 pb-3.5">Inventario</a>
+        <a href="ofertas.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Ofertas Especiales</a>
+        <a href="financiamiento.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Financiamiento</a>
+        <a href="servicios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Servicios</a>
+        <a href="testimonios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Nosotros</a>
     </div>
-    <div class="mt-auto flex flex-col gap-4">
-        <a href="login.html" class="flex items-center gap-3 text-zinc-500 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-4 justify-center">
-            <span class="material-symbols-outlined text-sm">lock</span> Iniciar Sesión Admin
+    <div class="mt-auto flex flex-col gap-3">
+        <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="flex items-center gap-2 text-zinc-600 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-base text-primary">location_on</span> Ubicación en Durango
         </a>
-        <a href="https://wa.me/5216181019601" target="_blank" class="bg-primary text-white p-4 rounded-xl font-bold uppercase tracking-widest text-xs text-center">
+        <a href="login.html" class="flex items-center gap-2 text-zinc-500 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-sm">lock</span> Panel Admin
+        </a>
+        <a href="https://wa.me/5216181019601" target="_blank" class="bg-primary text-white p-4 rounded-xl font-bold uppercase tracking-widest text-xs text-center shadow-md">
             Agendar Prueba de Manejo
         </a>
     </div>
@@ -171,149 +187,261 @@
         }
     });
 </script>
-<main class="pt-32 pb-24 px-8 max-w-screen-2xl mx-auto">
-<!-- Breadcrumbs -->
-<nav class="mb-12 flex items-center gap-2 text-secondary font-label text-xs uppercase tracking-widest">
-<a class="hover:text-primary" href="index.html">Inicio</a>
-<span class="material-symbols-outlined text-[10px]">chevron_right</span>
-<a class="hover:text-primary" href="catalogo.html">Inventario</a>
-<span class="material-symbols-outlined text-[10px]">chevron_right</span>
-<a id="breadcrumb-type" class="hover:text-primary" href="catalogo.html"></a>
-<span class="material-symbols-outlined text-[10px]">chevron_right</span>
-<span id="breadcrumb-model" class="text-on-surface font-bold"></span>
-</nav>
-<div class="flex flex-col lg:flex-row gap-16">
-<!-- Left Column: Gallery (Asymmetric Layout) -->
-<div class="lg:w-3/5 space-y-6">
-<div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container-highest group">
-<img id="main-img" alt="Vehículo seleccionado" class="w-full h-full object-cover transition-opacity duration-300" src=""/>
-<!-- Flechas de navegación -->
-<button id="prev-btn" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 backdrop-blur-md p-3 rounded-full text-white opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
-    <span class="material-symbols-outlined">chevron_left</span>
+<main class="pt-24 sm:pt-28 pb-20 px-4 sm:px-8 max-w-screen-2xl mx-auto">
+<!-- Barra Superior: Botón Volver al Catálogo + Ruta limpia -->
+<div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+    <a href="catalogo.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-zinc-200/90 shadow-sm text-zinc-800 hover:text-primary hover:border-primary/40 hover:shadow transition-all font-headline font-bold text-xs uppercase tracking-wider group">
+        <span class="material-symbols-outlined text-base text-primary group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+        Volver al Catálogo
+    </a>
+    <div class="hidden sm:flex items-center gap-2 text-secondary font-label text-xs uppercase tracking-widest">
+        <a class="hover:text-primary transition-colors" href="catalogo.html">Inventario</a>
+        <span class="material-symbols-outlined text-[12px] opacity-60">chevron_right</span>
+        <span id="breadcrumb-model" class="text-on-surface font-bold"></span>
+    </div>
+</div>
+
+<div class="flex flex-col lg:flex-row gap-10 lg:gap-12 items-start">
+<!-- Left Column: Gallery -->
+<div class="w-full lg:w-[58%] space-y-4">
+<div class="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900/5 border border-zinc-200/70 shadow-sm group">
+<img id="main-img" alt="Vehículo seleccionado" class="w-full h-full object-cover transition-opacity duration-200" src=""/>
+<!-- Flechas de navegación (visibles en móvil y al pasar el cursor en PC) -->
+<button id="prev-btn" type="button" aria-label="Foto anterior" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 bg-zinc-900/60 hover:bg-zinc-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-full text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 z-10 shadow-md">
+    <span class="material-symbols-outlined text-xl leading-none">chevron_left</span>
 </button>
-<button id="next-btn" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 backdrop-blur-md p-3 rounded-full text-white opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
-    <span class="material-symbols-outlined">chevron_right</span>
+<button id="next-btn" type="button" aria-label="Siguiente foto" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 bg-zinc-900/60 hover:bg-zinc-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-full text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 z-10 shadow-md">
+    <span class="material-symbols-outlined text-xl leading-none">chevron_right</span>
 </button>
-<div class="absolute bottom-6 left-6 flex gap-2">
+<div id="photo-counter-badge" class="absolute bottom-3.5 right-3.5 bg-zinc-900/75 backdrop-blur-md text-white px-3 py-1 rounded-full text-[11px] font-headline font-bold tracking-wider">
+    1 / 1
 </div>
 </div>
-<div id="thumb-wrapper" class="space-y-6">
-    <div id="thumb-grid" class="grid grid-cols-3 gap-6">
+<div id="thumb-wrapper" class="space-y-3">
+    <div id="thumb-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3">
         <!-- JS inyectará las miniaturas aquí -->
     </div>
     <div class="flex justify-center">
-        <button id="view-less-btn" class="hidden text-xs font-bold font-label uppercase text-primary hover:underline flex items-center gap-1 mt-4">
+        <button id="view-less-btn" type="button" class="hidden text-xs font-bold font-label uppercase text-primary hover:underline flex items-center gap-1 mt-1">
             <span class="material-symbols-outlined text-sm">remove_circle</span>
             Ver menos fotos
         </button>
     </div>
 </div>
 </div>
-<!-- Right Column: Info & CTA -->
-<div class="lg:w-2/5 space-y-10">
-<div>
-<h1 class="text-5xl font-extrabold font-headline tracking-tighter leading-none mb-6 uppercase"></h1>
-<div class="relative">
-<p id="car-desc" class="text-zinc-700 font-body text-xl max-w-prose leading-relaxed line-clamp-3 transition-all duration-300"></p>
-<button id="toggle-desc-btn" class="hidden text-primary font-bold text-sm uppercase tracking-widest mt-2 hover:underline focus:outline-none flex items-center gap-1">
-    Ver reseña completa <span class="material-symbols-outlined text-sm transition-transform duration-300">expand_more</span>
-</button>
-</div>
-</div>
-<div id="price-container">
-<div class="text-4xl font-black font-headline text-on-surface"></div>
-<div class="text-sm text-secondary">Excluye impuestos y gastos de matriculación</div>
-</div>
-<!-- Key Features Chips -->
-<div id="feature-chips" class="flex flex-wrap gap-3">
-</div>
-<!-- CTAs -->
-<div class="space-y-4">
-<a id="wa-testdrive" href="https://wa.me/5216181019601?text=Hola%2C%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="w-full bg-primary text-on-primary py-5 rounded-xl font-bold font-headline text-lg shadow-lg hover:bg-primary-container hover:translate-y-[-2px] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
-<span class="material-symbols-outlined">calendar_today</span>
-                        Agendar Prueba de Manejo
-                    </a>
-<a id="wa-main" href="https://wa.me/5216181019601?text=Hola%2C%20me%20interes%C3%B3%20un%20veh%C3%ADculo.%20%C2%BFMe%20podr%C3%ADan%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="w-full bg-[#25D366] text-white py-5 rounded-xl font-bold font-headline text-lg shadow-lg hover:bg-[#20bd59] hover:translate-y-[-2px] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-6 h-6 fill-current"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
-                        Consultar vía WhatsApp
-                    </a>
-</div>
-<!-- Trust Indicators -->
-<div class="bg-surface-container-low p-6 rounded-xl space-y-4">
-<div class="flex items-start gap-4">
-<span class="material-symbols-outlined text-primary">verified_user</span>
-<div>
-<div class="text-sm font-bold">Garantía mecánica 24 meses / 40,000 kms</div>
-<div class="text-xs text-secondary mt-1">Cobertura total de tren motriz y asistencia en el camino en todo México.</div>
-</div>
-</div>
-</div>
+
+<!-- Right Column: Info & CTA (Más compacto, limpio y ejecutivo) -->
+<div class="w-full lg:w-[42%] bg-white rounded-2xl p-6 sm:p-8 border border-zinc-200/80 shadow-sm space-y-6">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span id="car-badge-type" class="inline-block px-2.5 py-0.5 rounded-md bg-orange-50 text-[#B02F00] border border-orange-200/60 font-label text-[10px] font-extrabold uppercase tracking-widest">Seminuevo Certificado</span>
+            <span id="car-badge-year" class="inline-block px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-700 font-label text-[10px] font-extrabold uppercase tracking-widest"></span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-extrabold font-headline tracking-tight leading-tight uppercase text-zinc-900">Cargando vehículo...</h1>
+    </div>
+
+    <div id="price-container" class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/70">
+        <div class="text-2xl sm:text-3xl font-black font-headline text-on-surface"></div>
+        <div class="text-xs text-secondary mt-0.5">Precio de contado en exhibición</div>
+    </div>
+
+    <!-- Key Features Chips -->
+    <div id="feature-chips" class="flex flex-wrap gap-2">
+    </div>
+
+    <!-- Descripción del vehículo con tamaño cómodo -->
+    <div id="desc-wrapper" class="relative pt-2 border-t border-zinc-100">
+        <p id="car-desc" class="text-zinc-600 font-body text-sm sm:text-[15px] leading-relaxed line-clamp-3 transition-all duration-300"></p>
+        <button id="toggle-desc-btn" type="button" class="hidden text-primary font-bold text-xs uppercase tracking-wider mt-2 hover:underline focus:outline-none inline-flex items-center gap-1">
+            <span id="toggle-desc-label">Ver reseña completa</span>
+            <span id="toggle-desc-icon" class="material-symbols-outlined text-sm transition-transform duration-300">expand_more</span>
+        </button>
+    </div>
+
+    <!-- CTAs -->
+    <div class="space-y-3 pt-2">
+        <a id="wa-testdrive" href="https://wa.me/5216181019601?text=Hola%2C%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="w-full bg-primary text-on-primary py-3.5 px-5 rounded-xl font-bold font-headline text-sm sm:text-base shadow-md hover:bg-primary-container hover:translate-y-[-1px] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2.5">
+            <span class="material-symbols-outlined text-lg">calendar_today</span>
+            Agendar Prueba de Manejo
+        </a>
+        <a id="wa-main" href="https://wa.me/5216181019601?text=Hola%2C%20me%20interes%C3%B3%20un%20veh%C3%ADculo.%20%C2%BFMe%20podr%C3%ADan%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="w-full bg-[#25D366] text-white py-3.5 px-5 rounded-xl font-bold font-headline text-sm sm:text-base shadow-md hover:bg-[#20bd59] hover:translate-y-[-1px] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-5 h-5 fill-current"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+            Consultar vía WhatsApp
+        </a>
+    </div>
+
+    <!-- Trust Indicators: Garantía + Socio ANCA + Bancos -->
+    <div class="bg-zinc-50 border border-zinc-200/60 p-4 rounded-xl space-y-3">
+        <div class="flex items-center gap-3 pb-3 border-b border-zinc-200/70">
+            <img src="logoanca.png" alt="Socio Oficial ANCA" class="h-9 w-auto object-contain shrink-0">
+            <div>
+                <div class="text-xs font-extrabold text-zinc-900">Agencia Socia Oficial ANCA</div>
+                <div class="text-[11px] text-secondary mt-0.5">Compra protegida con certeza jurídica y acceso a créditos en <strong class="text-zinc-800">BBVA, Scotiabank, CrediGO y Caja Hipódromo</strong>.</div>
+            </div>
+        </div>
+        <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary text-xl mt-0.5">verified_user</span>
+            <div>
+                <div class="text-xs font-bold text-zinc-900">Garantía mecánica 24 meses / 40,000 kms</div>
+                <div class="text-[11px] text-secondary mt-0.5">Cobertura de tren motriz y asistencia vial en todo México.</div>
+            </div>
+        </div>
+    </div>
 </div>
 </div>
 <!-- Especificaciones eliminadas a favor de la descripción limpia -->
-<!-- Finance Calculator -->
-<section class="mt-32 bg-surface-container-low rounded-[2rem] p-12 lg:p-20 overflow-hidden relative">
-<div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/5 rounded-full blur-[100px]"></div>
-<div class="relative z-10 flex flex-col lg:flex-row gap-16 items-center">
-<div class="lg:w-1/2 space-y-6">
-<h2 class="text-4xl font-black font-headline tracking-tighter leading-tight">Plan Financiero a tu Medida</h2>
-<p class="text-secondary text-lg">
-                        Diseñamos estrategias de financiamiento excepcionales, flexibles y transparentes, conectándote con las mejores opciones bancarias para que estrenes con total confianza, tranquilidad absoluta y las tasas más competitivas del mercado.
-                    </p>
-                    <div class="inline-flex items-center gap-2 bg-[#25D366]/10 text-[#1DA851] px-4 py-3 rounded-lg font-bold text-sm">
-                        <span class="material-symbols-outlined text-base">verified</span>
-                        ¡Beneficio Exclusivo! 3 Meses Sin Intereses aportando el 70% de enganche.
+<!-- Finance Calculator (Cotizador Compacto GCM) -->
+<section class="mt-24 bg-surface-container-low rounded-[2rem] p-6 sm:p-10 lg:p-14 overflow-hidden relative border border-zinc-200/70">
+    <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col lg:flex-row gap-10 lg:gap-12 items-stretch">
+        <!-- Columna Izquierda: Controles Compactos -->
+        <div class="lg:w-7/12 flex flex-col justify-between space-y-6">
+            <div class="space-y-3">
+                <div class="inline-flex items-center gap-2 text-primary font-label text-xs font-extrabold uppercase tracking-widest">
+                    <span class="w-6 h-0.5 bg-primary"></span>
+                    Simulador Bancario GCM
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-zinc-200/80">
+                    <h2 class="text-3xl sm:text-4xl font-black font-headline tracking-tighter leading-tight text-zinc-900">
+                        Simula tu Financiamiento
+                    </h2>
+                    <div class="text-left sm:text-right">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-secondary">Precio del Vehículo</span>
+                        <span id="gcm-compact-price" class="text-xl font-black font-headline text-zinc-900 gcm-tabular-nums">$0 MXN</span>
                     </div>
-<div class="space-y-8 mt-12">
-                            <div class="space-y-4">
-                                <div class="flex justify-between font-bold">
-                                    <span>Pago Inicial (<span id="eng-pct">25</span>%)</span>
-                                    <span id="eng-money">$285,000 MXN</span>
-                                </div>
-                                <input id="eng-slider" class="w-full accent-primary h-1 bg-surface-container-highest rounded-full appearance-none cursor-pointer" type="range" min="15" max="80" step="5" value="25"/>
+                </div>
+            </div>
+
+            <!-- 1. Selección de Banco -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label">1. Elige tu Institución Financiera</label>
+                    <span class="text-xs font-bold text-secondary">Tasa anual: <strong id="gcm-compact-rate" class="text-primary gcm-tabular-nums">14.99%</strong></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" data-gcm-compact-bank="bbva" class="gcm-bank-card active">
+                        <div class="flex items-center justify-between w-full">
+                            <div class="flex items-center gap-2.5 min-h-[26px]">
+                                <img src="bbva.png" alt="BBVA" class="h-5 w-auto object-contain"/>
                             </div>
-                            <div class="space-y-4">
-                                <div class="flex justify-between font-bold">
-                                    <span>Plazo (Meses)</span>
-                                    <span id="mes-label">48 Meses</span>
-                                </div>
-                                <input id="mes-slider" class="w-full accent-primary h-1 bg-surface-container-highest rounded-full appearance-none cursor-pointer" type="range" min="0" max="5" step="1" value="4"/>
-                            </div>
-</div>
-</div>
-<div class="lg:w-1/2 w-full">
-                        <div class="bg-surface-container-lowest p-10 rounded-2xl shadow-xl space-y-8">
-                            <div>
-                                <span class="font-label text-xs uppercase tracking-widest text-secondary font-bold">Mensualidad Estimada</span>
-                                <div class="text-5xl font-black font-headline text-primary mt-2" id="res-mens">$0 <span class="text-lg text-on-surface">MXN</span></div>
-                                <div id="msi-badge" class="hidden mt-2 inline-block bg-green-100 text-green-700 text-[10px] font-black px-2 py-1 rounded uppercase tracking-wider">Plan 3 Meses Sin Intereses</div>
-                                <p id="restrictions-label" class="text-[10px] text-secondary mt-2 italic hidden">*Aplica restricciones.</p>
-                            </div>
-                            <div class="space-y-4 pt-8 border-t border-surface-container-high">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-secondary">Tasa de Interés Fija (Anual)</span>
-                                    <span class="font-bold" id="res-tasa">12.9%</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-secondary">Monto Total Financiado</span>
-                                    <span class="font-bold" id="res-fin">...</span>
-                                </div>
-                            </div>
-                            <a href="https://wa.me/5216181019601?text=Hola%2C%20estoy%20interesado%20en%20opciones%20de%20financiamiento%2C%20%C2%BFme%20pueden%20brindar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="w-full bg-[#25D366] text-white py-4 rounded-xl font-bold font-headline shadow-lg hover:bg-[#20bd59] hover:translate-y-[-2px] active:scale-95 transition-all duration-300 flex items-center justify-center gap-3">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-6 h-6 fill-current"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
-    Para una mejor evaluación
-</a>
+                            <span class="gcm-bank-check">
+                                <span class="material-symbols-outlined text-[14px]">check</span>
+                            </span>
                         </div>
-</div>
-</div>
+                        <div class="mt-2.5 flex items-baseline justify-between">
+                            <span class="text-[11px] text-zinc-500 font-medium">Tasa anual · Apertura 3%</span>
+                            <span class="text-sm font-black font-headline text-zinc-900 gcm-tabular-nums">14.99%</span>
+                        </div>
+                    </button>
+
+                    <button type="button" data-gcm-compact-bank="scotiabank" class="gcm-bank-card">
+                        <div class="flex items-center justify-between w-full">
+                            <div class="flex items-center gap-2.5 min-h-[26px]">
+                                <img src="scotiabank.png" alt="Scotiabank" class="h-5 w-auto max-w-[130px] object-contain"/>
+                            </div>
+                            <span class="gcm-bank-check">
+                                <span class="material-symbols-outlined text-[14px]">check</span>
+                            </span>
+                        </div>
+                        <div class="mt-2.5 flex items-baseline justify-between">
+                            <span class="text-[11px] text-zinc-500 font-medium">Apertura 2.5% · 11% con 40% eng.</span>
+                            <span id="gcm-compact-scotia-rate" class="text-sm font-black font-headline text-zinc-900 gcm-tabular-nums">13.99%</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Enganche Ajustable (20% a 80% de 1% en 1%) -->
+            <div class="space-y-3 bg-white/80 p-4 rounded-xl border border-zinc-200/70">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label">2. Enganche Libre</span>
+                        <span id="gcm-compact-eng-pct" class="px-2 py-0.5 rounded-md bg-orange-100 text-[#B02F00] font-headline font-black text-xs gcm-tabular-nums">20%</span>
+                    </div>
+                    <span id="gcm-compact-eng-money" class="text-lg font-black font-headline text-zinc-900 gcm-tabular-nums">$0 MXN</span>
+                </div>
+                <input id="gcm-compact-eng-slider" class="gcm-slider" type="range" min="20" max="80" step="1" value="20"/>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[11px] text-zinc-400 font-semibold">Mín. 20%</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-gcm-compact-pct="20" class="gcm-pct-chip active">20%</button>
+                        <button type="button" data-gcm-compact-pct="30" class="gcm-pct-chip">30%</button>
+                        <button type="button" data-gcm-compact-pct="40" class="gcm-pct-chip">40%</button>
+                        <button type="button" data-gcm-compact-pct="50" class="gcm-pct-chip">50%</button>
+                        <button type="button" data-gcm-compact-pct="75" class="gcm-pct-chip">75%</button>
+                    </div>
+                    <span class="text-[11px] text-zinc-400 font-semibold">Máx. 80%</span>
+                </div>
+            </div>
+
+            <!-- 3. Plazo en Meses -->
+            <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label block">3. Plazo del Financiamiento</label>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <button type="button" data-gcm-compact-term="12" class="gcm-term-pill">12M</button>
+                    <button type="button" data-gcm-compact-term="18" class="gcm-term-pill">18M</button>
+                    <button type="button" data-gcm-compact-term="24" class="gcm-term-pill">24M</button>
+                    <button type="button" data-gcm-compact-term="36" class="gcm-term-pill">36M</button>
+                    <button type="button" data-gcm-compact-term="48" class="gcm-term-pill active">48M</button>
+                    <button type="button" data-gcm-compact-term="60" class="gcm-term-pill">60M</button>
+                </div>
+            </div>
+
+            <!-- Promoción Independiente GCM (3 MSI con 75% de enganche) -->
+            <div class="inline-flex items-center gap-2.5 bg-[#25D366]/10 border border-[#25D366]/25 text-[#15803D] px-4 py-2.5 rounded-xl font-bold text-xs">
+                <span class="material-symbols-outlined text-base shrink-0">verified</span>
+                <span><strong>Promoción Directa GCM:</strong> Con el 75% de enganche, 3 Meses Sin Intereses (*Aplica restricciones).</span>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Resultado Principal y CTA a Cotización Completa -->
+        <div class="lg:w-5/12 w-full flex">
+            <div class="gcm-result-hero w-full p-7 sm:p-9 rounded-2xl shadow-2xl flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-label text-[11px] uppercase tracking-widest text-zinc-400 font-bold">Mensualidad Estimada</span>
+                        <span id="gcm-compact-bank-badge" class="px-3 py-1.5 rounded-full bg-white shadow-sm inline-flex items-center justify-center shrink-0">
+                            <img id="gcm-compact-bank-logo" src="bbva.png" alt="BBVA" class="h-3.5 w-auto max-w-[90px] object-contain"/>
+                            <span id="gcm-compact-bank-label" class="sr-only">BBVA</span>
+                        </span>
+                    </div>
+                    <div id="gcm-compact-monthly" class="text-4xl sm:text-5xl font-black font-headline text-[#FF5722] tracking-tight gcm-tabular-nums">
+                        $0.00 <span class="text-sm font-bold text-zinc-400">MXN / mes</span>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-amber-300 text-[11px] font-bold">
+                        <span class="material-symbols-outlined text-sm">info</span>
+                        <span>Mensualidad sin seguro de auto agregado</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Incluye seguro de vida (<span id="gcm-compact-life-note" class="text-white font-bold">$5,000 MXN</span>). El seguro del auto se cotiza por separado según unidad y código postal.
+                    </p>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-white/10">
+                    <a id="gcm-compact-full-link" href="financiamiento.html" class="w-full bg-[#FF5722] hover:bg-[#F4511E] text-white py-4 px-6 rounded-xl font-extrabold font-headline text-sm uppercase tracking-wider shadow-lg shadow-[#FF5722]/30 hover:translate-y-[-1px] active:scale-95 transition-all duration-200 flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-lg">calculate</span>
+                        Ver simulación completa
+                    </a>
+                    <a id="gcm-compact-wa-link" href="https://wa.me/5216181019601" target="_blank" class="w-full bg-white/10 hover:bg-white/15 text-white py-3 px-5 rounded-xl font-bold font-headline text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-base text-[#25D366]">chat</span>
+                        Solicitar asesoría por WhatsApp
+                    </a>
+                </div>
+
+                <p id="gcm-compact-disclaimer" class="text-[10px] text-zinc-400/90 leading-snug border-t border-white/10 pt-3">
+                    Simulación informativa de carácter ilustrativo (no es una cotización real ni definitiva). El otorgamiento del crédito, tasa, seguro, comisiones y mensualidad final dependen directamente de la institución financiera.
+                </p>
+            </div>
+        </div>
+    </div>
 </section>
 <!-- Related Vehicles -->
-<section class="mt-32">
-<div class="flex justify-between items-end mb-12">
-<h2 class="text-3xl font-black font-headline tracking-tight uppercase">Obras Maestras Similares</h2>
-<a class="text-primary font-bold font-label text-xs uppercase tracking-widest border-b-2 border-primary pb-1" href="catalogo.html">Ver Inventario Completo</a>
+<section class="mt-20">
+<div class="flex flex-wrap justify-between items-end gap-4 mb-8">
+<h2 class="text-2xl sm:text-3xl font-black font-headline tracking-tight uppercase text-zinc-900">Vehículos Similares</h2>
+<a class="text-primary font-bold font-label text-xs uppercase tracking-widest border-b-2 border-primary pb-1 hover:opacity-80 transition-opacity" href="catalogo.html">Ver Inventario Completo</a>
 </div>
-<div id="related-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div id="related-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
 <!-- JS inyectará los vehículos relacionados reales aquí -->
 </div>
 </section>
@@ -327,7 +455,7 @@
             <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Soporte WhatsApp</span>
         </a>
         <!-- Call Trigger -->
-        <a href="tel:+526181234567" class="bg-zinc-900 text-white rounded-full p-4 shadow-2xl hover:scale-110 transition-transform flex items-center gap-3 group">
+        <a href="tel:+526181019601" class="bg-zinc-900 text-white rounded-full p-4 shadow-2xl hover:scale-110 transition-transform flex items-center gap-3 group">
             <span class="material-symbols-outlined text-2xl">phone</span>
             <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Ventas</span>
         </a>
@@ -345,6 +473,10 @@
 </a>
 </div>
 <p class="text-zinc-500 max-w-xs" style="">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
+<div class="pt-1 flex items-center gap-3">
+    <img src="logoanca.png" alt="Socio ANCA" class="h-9 w-auto object-contain">
+    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Socia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
+</div>
 </div>
 <div>
 <h4 class="font-bold text-on-surface mb-4" style="">Enlaces Rápidos</h4>
@@ -369,7 +501,6 @@
 </div>
 <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center text-zinc-500" style="">
             © 2026 <span class="font-black text-zinc-900 dark:text-zinc-50">GCM</span> <span class="font-bold tracking-[0.1em]" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>. Todos los derechos reservados. Durango, México.
-        </div>
         </div>
 </footer>
     <!-- Firebase Initialization & Data Fetching -->
@@ -408,215 +539,216 @@
                 const car = doc.data();
                 car.id = doc.id;
 
-                if (!car.images) car.images = [car.imageMain];
+                // Normalizar arreglo de imágenes evitando arreglos vacíos o valores nulos
+                const rawImages = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
+                if (rawImages.length === 0 && car.imageMain) {
+                    rawImages.push(car.imageMain);
+                }
+                car.images = rawImages.length > 0 ? rawImages : ['https://via.placeholder.com/800x500?text=Sin+Imagen'];
 
+                const fullTitle = [car.brand, car.model, car.year].filter(Boolean).join(' ');
+                document.querySelector('h1').innerText = fullTitle || 'Vehículo GCM';
+                document.querySelector('title').innerText = `${fullTitle} | GCM AUTOMOTORS`;
 
-                document.querySelector('h1').innerText = `${car.brand} ${car.model} ${car.year}`;
-                document.querySelector('title').innerText = `${car.brand} ${car.model} | GCM AUTOMOTORS`;
-            
-            const priceHtml = car.oldPrice ? 
-                `<span class="font-label text-xs uppercase tracking-widest text-primary font-bold">Precio Especial</span>
-                <div class="flex flex-col gap-1 mt-1 mb-2">
-                    <div class="text-xl font-bold text-secondary line-through opacity-60">$${car.oldPrice.toLocaleString()} MXN</div>
-                    <div class="text-4xl font-black font-headline text-on-surface">$${car.price.toLocaleString()} MXN</div>
-                </div>
-                <div class="text-sm text-secondary">Excluye impuestos y gastos de matriculación</div>` 
-                : 
-                `<span class="font-label text-xs uppercase tracking-widest text-primary font-bold">Precio</span>
-                <div class="text-4xl font-black font-headline text-on-surface mt-1 mb-2">$${car.price.toLocaleString()} MXN</div>
-                <div class="text-sm text-secondary">Excluye impuestos y gastos de matriculación</div>`;
-            
-            if(document.getElementById('price-container')) document.getElementById('price-container').innerHTML = priceHtml;
-
-            if (document.getElementById('breadcrumb-type')) document.getElementById('breadcrumb-type').innerText = car.type || '';
-            if (document.getElementById('breadcrumb-model')) document.getElementById('breadcrumb-model').innerText = `${car.brand} ${car.model}`;
-            const descEl = document.getElementById('car-desc');
-            const toggleBtn = document.getElementById('toggle-desc-btn');
-            if (descEl) {
-                descEl.innerText = car.description || '';
-
-                setTimeout(() => {
-                    if (descEl.scrollHeight > descEl.clientHeight) {
-                        toggleBtn.classList.remove('hidden');
-                        toggleBtn.addEventListener('click', () => {
-                            descEl.classList.toggle('line-clamp-3');
-                            const icon = toggleBtn.querySelector('.material-symbols-outlined');
-                            if (descEl.classList.contains('line-clamp-3')) {
-                                toggleBtn.childNodes[0].nodeValue = 'Ver reseña completa ';
-                                icon.textContent = 'expand_more';
-                            } else {
-                                toggleBtn.childNodes[0].nodeValue = 'Ver menos ';
-                                icon.textContent = 'expand_less';
-                            }
-                        });
+                const typeBadge = document.getElementById('car-badge-type');
+                const yearBadge = document.getElementById('car-badge-year');
+                if (typeBadge) typeBadge.innerText = car.type || 'Seminuevo Certificado';
+                if (yearBadge) {
+                    if (car.year) {
+                        yearBadge.innerText = `Modelo ${car.year}`;
+                        yearBadge.classList.remove('hidden');
+                    } else {
+                        yearBadge.classList.add('hidden');
                     }
-                }, 50);
-            }
+                }
 
-            if (document.getElementById('feature-chips')) {
-                document.getElementById('feature-chips').innerHTML = `
-                    <div class="bg-surface-container-high px-4 py-2 rounded-lg flex items-center gap-2">
-                        <span class="material-symbols-outlined text-sm text-primary">bolt</span>
-                        <span class="text-xs font-bold font-label">${car.engine || 'N/A'}</span>
+                const safePrice = Number(car.price) || 0;
+                const safeOldPrice = Number(car.oldPrice) || 0;
+                const priceHtml = safeOldPrice > safePrice ? 
+                    `<span class="font-label text-[10px] uppercase tracking-widest text-primary font-extrabold">Precio Especial</span>
+                    <div class="flex flex-wrap items-baseline gap-2.5 mt-0.5">
+                        <div class="text-2xl sm:text-3xl font-black font-headline text-on-surface gcm-tabular-nums">$${safePrice.toLocaleString('es-MX')} MXN</div>
+                        <div class="text-sm font-bold text-secondary line-through opacity-60 gcm-tabular-nums">$${safeOldPrice.toLocaleString('es-MX')} MXN</div>
                     </div>
-                    <div class="bg-surface-container-high px-4 py-2 rounded-lg flex items-center gap-2">
-                        <span class="material-symbols-outlined text-sm text-primary">settings_input_component</span>
-                        <span class="text-xs font-bold font-label">${car.transmission || 'N/A'}</span>
-                    </div>
-                    <div class="bg-surface-container-high px-4 py-2 rounded-lg flex items-center gap-2">
-                        <span class="material-symbols-outlined text-sm text-primary">groups</span>
-                        <span class="text-xs font-bold font-label">${car.capacity || 'N/A'}</span>
-                    </div>
-                `;
-            }
-            
-            const mainImg = document.getElementById('main-img');
-            if(mainImg && car.images && car.images[0]) {
-                mainImg.src = car.images[0];
-                mainImg.onerror = () => { mainImg.src = 'https://via.placeholder.com/800x600?text=Imagen+No+Disponible'; };
-            }
-
-            // Dynamic WhatsApp messages per vehicle
-            try {
-                const vehicleName = (car.brand || '') + ' ' + (car.model || '') + ' ' + (car.year || '');
+                    <div class="text-[11px] text-secondary mt-0.5">Precio de contado · Opciones de financiamiento disponibles</div>` 
+                    : 
+                    `<span class="font-label text-[10px] uppercase tracking-widest text-primary font-extrabold">Precio de Contado</span>
+                    <div class="text-2xl sm:text-3xl font-black font-headline text-on-surface mt-0.5 gcm-tabular-nums">$${safePrice.toLocaleString('es-MX')} MXN</div>
+                    <div class="text-[11px] text-secondary mt-0.5">Opciones de financiamiento bancario disponibles abajo</div>`;
                 
-                // Mensaje general
-                const waMessage = 'Hola, me interesó la: ' + vehicleName.trim() + '. ¿Me podrían dar más información?';
-                const waUrl = 'https://wa.me/5216181019601?text=' + encodeURIComponent(waMessage);
-                
-                // Mensaje prueba de manejo
-                const tdMessage = 'Hola, me interesó la: ' + vehicleName.trim() + '. ¿Podemos agendar una prueba de manejo?';
-                const tdUrl = 'https://wa.me/5216181019601?text=' + encodeURIComponent(tdMessage);
+                if (document.getElementById('price-container')) {
+                    document.getElementById('price-container').innerHTML = priceHtml;
+                }
 
-                const waMain = document.getElementById('wa-main');
-                const waFloating = document.getElementById('wa-floating');
-                const waTestDrive = document.getElementById('wa-testdrive');
+                if (document.getElementById('breadcrumb-model')) {
+                    document.getElementById('breadcrumb-model').innerText = `${car.brand || ''} ${car.model || ''}`.trim();
+                }
 
-                if (waMain) waMain.href = waUrl;
-                if (waFloating) waFloating.href = waUrl;
-                if (waTestDrive) waTestDrive.href = tdUrl;
-            } catch(waErr) { console.log('WA error:', waErr); }
+                const descWrapper = document.getElementById('desc-wrapper');
+                const descEl = document.getElementById('car-desc');
+                const toggleBtn = document.getElementById('toggle-desc-btn');
+                const toggleLabel = document.getElementById('toggle-desc-label');
+                const toggleIcon = document.getElementById('toggle-desc-icon');
 
+                if (descEl) {
+                    const descText = (car.description || '').trim();
+                    if (!descText) {
+                        if (descWrapper) descWrapper.classList.add('hidden');
+                    } else {
+                        if (descWrapper) descWrapper.classList.remove('hidden');
+                        descEl.innerText = descText;
+                        setTimeout(() => {
+                            if (descEl.scrollHeight > descEl.clientHeight + 4 && toggleBtn) {
+                                toggleBtn.classList.remove('hidden');
+                                toggleBtn.onclick = () => {
+                                    const isClamped = descEl.classList.toggle('line-clamp-3');
+                                    if (toggleLabel) {
+                                        toggleLabel.textContent = isClamped ? 'Ver reseña completa' : 'Ver menos';
+                                    }
+                                    if (toggleIcon) {
+                                        toggleIcon.textContent = isClamped ? 'expand_more' : 'expand_less';
+                                    }
+                                };
+                            }
+                        }, 80);
+                    }
+                }
 
-            const thumbGrid = document.getElementById('thumb-grid');
-            const viewLessBtn = document.getElementById('view-less-btn');
-            const prevBtn = document.getElementById('prev-btn');
-            const nextBtn = document.getElementById('next-btn');
+                if (document.getElementById('feature-chips')) {
+                    const rawKm = car.mileage || car.km;
+                    const kmNum = Number(String(rawKm || '').replace(/[^0-9.]/g, ''));
+                    const kmFormatted = rawKm ? (Number.isFinite(kmNum) && kmNum > 0 ? `${kmNum.toLocaleString('es-MX')} km` : `${String(rawKm).replace(/km/i, '').trim()} km`) : null;
 
-            let currentImgIdx = 0;
-            let isExpanded = false;
+                    const rawSpecs = [
+                        { icon: 'bolt', value: car.engine },
+                        { icon: 'settings_input_component', value: car.transmission },
+                        { icon: 'groups', value: car.capacity },
+                        { icon: 'speed', value: kmFormatted }
+                    ].filter(item => item.value && String(item.value).trim() !== '' && String(item.value).toUpperCase() !== 'N/A');
 
-            function renderGallery() {
-                if(!thumbGrid) return;
-                const photos = isExpanded ? car.images : car.images.slice(0, 3);
-                const remaining = car.images.length - 3;
+                    if (rawSpecs.length === 0 && car.year) {
+                        rawSpecs.push({ icon: 'calendar_today', value: `Año ${car.year}` });
+                        rawSpecs.push({ icon: 'verified', value: 'Inspección Mecánica GCM' });
+                    }
 
-                thumbGrid.innerHTML = photos.map((img, i) => {
-                    const isTrigger = (!isExpanded && i === 2 && remaining > 0);
-                    const action = isTrigger ? `window.toggleGallery(true)` : `window.setMainImage(${i})`;
-                    
-                    return `
-                        <div class="relative rounded-xl overflow-hidden aspect-square bg-surface-container cursor-pointer group/thumb shadow-sm" onclick="${action}">
-                            <img class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500" loading="lazy" src="${img}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300?text=Error';">
-                            ${isTrigger ? `
-                                <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white text-[10px] font-bold font-label uppercase tracking-widest gap-1">
-                                    <span class="material-symbols-outlined text-sm">add_circle</span>
-                                    <span>+${remaining} Fotos</span>
-                                </div>
-                            ` : ''}
+                    document.getElementById('feature-chips').innerHTML = rawSpecs.map(spec => `
+                        <div class="bg-zinc-100 border border-zinc-200/70 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm text-primary">${spec.icon}</span>
+                            <span class="text-xs font-bold font-label text-zinc-800">${spec.value}</span>
                         </div>
-                    `;
-                }).join('');
-
-                if(viewLessBtn) {
-                   viewLessBtn.classList.toggle('hidden', !isExpanded);
+                    `).join('');
                 }
-            }
+                
+                const mainImg = document.getElementById('main-img');
+                const counterBadge = document.getElementById('photo-counter-badge');
+                if (mainImg && car.images && car.images[0]) {
+                    mainImg.src = car.images[0];
+                    mainImg.onerror = () => { mainImg.src = 'https://via.placeholder.com/800x500?text=Imagen+No+Disponible'; };
+                }
 
-            window.setMainImage = function(idx) {
-                currentImgIdx = idx;
-                if(!mainImg) return;
-                mainImg.style.opacity = '0';
-                setTimeout(() => {
-                    mainImg.src = car.images[currentImgIdx];
-                    mainImg.style.opacity = '1';
-                }, 200);
-            }
+                // Dynamic WhatsApp messages per vehicle
+                try {
+                    const vehicleName = [car.brand, car.model, car.year].filter(Boolean).join(' ');
+                    const waMessage = 'Hola, me interesó el vehículo: ' + vehicleName + '. ¿Me podrían dar más información?';
+                    const waUrl = 'https://wa.me/5216181019601?text=' + encodeURIComponent(waMessage);
+                    const tdMessage = 'Hola, me interesó el vehículo: ' + vehicleName + '. ¿Podemos agendar una prueba de manejo?';
+                    const tdUrl = 'https://wa.me/5216181019601?text=' + encodeURIComponent(tdMessage);
 
-            window.toggleGallery = function(expand) {
-                isExpanded = expand;
+                    const waMain = document.getElementById('wa-main');
+                    const waFloating = document.getElementById('wa-floating');
+                    const waTestDrive = document.getElementById('wa-testdrive');
+
+                    if (waMain) waMain.href = waUrl;
+                    if (waFloating) waFloating.href = waUrl;
+                    if (waTestDrive) waTestDrive.href = tdUrl;
+                } catch(waErr) { console.log('WA error:', waErr); }
+
+
+                const thumbGrid = document.getElementById('thumb-grid');
+                const viewLessBtn = document.getElementById('view-less-btn');
+                const prevBtn = document.getElementById('prev-btn');
+                const nextBtn = document.getElementById('next-btn');
+
+                let currentImgIdx = 0;
+                let isExpanded = false;
+                const maxInitialThumbs = 5;
+
+                function updateCounter() {
+                    if (counterBadge) {
+                        counterBadge.textContent = `${currentImgIdx + 1} / ${car.images.length}`;
+                        counterBadge.classList.toggle('hidden', car.images.length <= 1);
+                    }
+                    if (prevBtn) prevBtn.classList.toggle('hidden', car.images.length <= 1);
+                    if (nextBtn) nextBtn.classList.toggle('hidden', car.images.length <= 1);
+                }
+
+                function renderGallery() {
+                    if(!thumbGrid) return;
+                    const photos = isExpanded ? car.images : car.images.slice(0, maxInitialThumbs);
+                    const remaining = car.images.length - maxInitialThumbs;
+
+                    thumbGrid.innerHTML = photos.map((img, i) => {
+                        const isTrigger = (!isExpanded && i === maxInitialThumbs - 1 && remaining > 0);
+                        const action = isTrigger ? `window.toggleGallery(true)` : `window.setMainImage(${i})`;
+                        const isActive = (i === currentImgIdx && !isTrigger);
+                        
+                        return `
+                            <div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
+                                <img class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300" loading="lazy" src="${img}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250?text=Foto';">
+                                ${isTrigger ? `
+                                    <div class="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white text-[10px] font-bold font-label uppercase tracking-wider gap-0.5">
+                                        <span class="material-symbols-outlined text-sm">add_circle</span>
+                                        <span>+${remaining} fotos</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('');
+
+                    if(viewLessBtn) {
+                       viewLessBtn.classList.toggle('hidden', !isExpanded);
+                    }
+                    updateCounter();
+                }
+
+                window.setMainImage = function(idx) {
+                    currentImgIdx = idx;
+                    if(!mainImg) return;
+                    mainImg.style.opacity = '0';
+                    setTimeout(() => {
+                        mainImg.src = car.images[currentImgIdx];
+                        mainImg.style.opacity = '1';
+                    }, 150);
+                    renderGallery();
+                }
+
+                window.toggleGallery = function(expand) {
+                    isExpanded = expand;
+                    renderGallery();
+                }
+
+                if(viewLessBtn) viewLessBtn.onclick = () => window.toggleGallery(false);
+
+                if(nextBtn) {
+                    nextBtn.onclick = () => {
+                        currentImgIdx = (currentImgIdx + 1) % car.images.length;
+                        window.setMainImage(currentImgIdx);
+                    };
+                }
+
+                if(prevBtn) {
+                    prevBtn.onclick = () => {
+                        currentImgIdx = (currentImgIdx - 1 + car.images.length) % car.images.length;
+                        window.setMainImage(currentImgIdx);
+                    };
+                }
+
                 renderGallery();
-            }
-
-            if(viewLessBtn) viewLessBtn.onclick = () => window.toggleGallery(false);
-
-            if(nextBtn) {
-                nextBtn.onclick = () => {
-                    currentImgIdx = (currentImgIdx + 1) % car.images.length;
-                    window.setMainImage(currentImgIdx);
-                };
-            }
-
-            if(prevBtn) {
-                prevBtn.onclick = () => {
-                    currentImgIdx = (currentImgIdx - 1 + car.images.length) % car.images.length;
-                    window.setMainImage(currentImgIdx);
-                };
-            }
-
-            renderGallery();
 
 
-            const eSlider = document.getElementById('eng-slider');
-            const mSlider = document.getElementById('mes-slider');
-            const ePct = document.getElementById('eng-pct');
-            const eMoney = document.getElementById('eng-money');
-            const mLabel = document.getElementById('mes-label');
-            const rMens = document.getElementById('res-mens');
-            const rTasa = document.getElementById('res-tasa');
-            const rFin = document.getElementById('res-fin');
-            const mBadge = document.getElementById('msi-badge');
-
-            function calculate() {
-                const pct = parseInt(eSlider.value);
-                const allowedMonths = [3, 12, 24, 36, 48, 60];
-                const months = allowedMonths[parseInt(mSlider.value)];
-                const downPayment = car.price * (pct / 100);
-                const amountToFinance = car.price - downPayment;
-
-                ePct.innerText = pct;
-                eMoney.innerText = `$${Math.round(downPayment).toLocaleString()} MXN`;
-                mLabel.innerText = `${months} Meses`;
-                rFin.innerText = `$${Math.round(amountToFinance).toLocaleString()} MXN`;
-
-                let monthly = 0;
-                let rate = 12.99;
-
-                const restrictionsLabel = document.getElementById('restrictions-label');
-                if (months === 3 && pct >= 70) {
-                    rate = 0;
-                    monthly = amountToFinance / 3;
-                    mBadge.classList.remove('hidden');
-                    if (restrictionsLabel) restrictionsLabel.classList.remove('hidden');
-                } else {
-                    rate = 12.99;
-                    const annualInterest = amountToFinance * (rate / 100);
-                    const monthlyInterest = annualInterest / 12;
-                    const monthlyCapital = amountToFinance / months;
-                    monthly = monthlyCapital + monthlyInterest;
-                    
-                    mBadge.classList.add('hidden');
-                    if (restrictionsLabel) restrictionsLabel.classList.add('hidden');
-                }
-
-                rTasa.innerText = `${rate}%`;
-                rMens.innerHTML = `$${Math.round(monthly).toLocaleString()} <span class="text-lg text-on-surface">MXN</span>`;
-            }
-
-            if(eSlider && mSlider) {
-                eSlider.oninput = calculate;
-                mSlider.oninput = calculate;
-                calculate();
+            // Inicializar Cotizador Compacto GCM conectado al motor matemático único
+            if (window.GCMFinanceUI && typeof window.GCMFinanceUI.initCompactCalculator === 'function') {
+                window.GCMFinanceUI.initCompactCalculator(car);
             }
 
 
@@ -635,20 +767,27 @@
                 
                 relatedCars = relatedCars.slice(0, 3);
 
-                relatedGrid.innerHTML = relatedCars.map(c => `
-                    <div class="group cursor-pointer" onclick="window.location.href='detalle.html?id=${c.id}'">
-                        <div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container mb-4 shadow-sm">
-                            <img alt="${c.brand} ${c.model}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" src="${c.images && c.images[0] ? c.images[0] : (c.imageMain || '')}"/>
-                            ${c.oldPrice ? `<div class="absolute top-4 left-4 bg-primary/90 text-on-primary backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-md shadow-primary/20">Precio Especial</div>` : ''}
+                relatedGrid.innerHTML = relatedCars.map(c => {
+                    const relPrice = Number(c.price) || 0;
+                    const relOldPrice = Number(c.oldPrice) || 0;
+                    const hasOffer = relOldPrice > relPrice;
+                    const relImg = (Array.isArray(c.images) && c.images[0]) ? c.images[0] : (c.imageMain || 'https://via.placeholder.com/600x400?text=GCM');
+                    return `
+                    <div class="group cursor-pointer bg-white rounded-2xl p-3.5 border border-zinc-200/80 shadow-sm hover:shadow-md transition-all" onclick="window.location.href='detalle.html?id=${c.id}'">
+                        <div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container mb-3.5">
+                            <img alt="${c.brand || ''} ${c.model || ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" src="${relImg}" onerror="this.onerror=null; this.src='https://via.placeholder.com/600x400?text=GCM';"/>
+                            ${hasOffer ? `<div class="absolute top-3 left-3 bg-primary/90 text-on-primary backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-md">Precio Especial</div>` : ''}
                         </div>
-                        <div class="font-label text-[10px] uppercase tracking-widest ${c.oldPrice ? 'text-primary' : 'text-secondary'} font-bold mb-1">${c.oldPrice ? 'OFERTA' : (c.type || 'Selección Premium')}</div>
-                        <h3 class="text-xl font-bold font-headline group-hover:text-primary transition-colors">${c.brand} ${c.model}</h3>
-                        <div class="flex flex-col mt-2">
-                            ${c.oldPrice ? `<div class="text-sm font-bold text-secondary line-through opacity-60 mb-0.5">$${c.oldPrice.toLocaleString()} MXN</div>` : ''}
-                            <div class="text-lg font-black font-headline ${c.oldPrice ? 'leading-none text-primary' : ''}">$${c.price.toLocaleString()} MXN</div>
+                        <div class="px-1 pb-1">
+                            <div class="font-label text-[10px] uppercase tracking-widest ${hasOffer ? 'text-primary' : 'text-secondary'} font-bold mb-0.5">${hasOffer ? 'OFERTA' : (c.type || 'Selección GCM')}</div>
+                            <h3 class="text-base sm:text-lg font-bold font-headline text-zinc-900 group-hover:text-primary transition-colors truncate">${[c.brand, c.model, c.year].filter(Boolean).join(' ')}</h3>
+                            <div class="flex items-baseline gap-2 mt-1.5">
+                                <div class="text-base sm:text-lg font-black font-headline ${hasOffer ? 'text-primary' : 'text-zinc-900'} gcm-tabular-nums">$${relPrice.toLocaleString('es-MX')} MXN</div>
+                                ${hasOffer ? `<div class="text-xs font-bold text-secondary line-through opacity-60 gcm-tabular-nums">$${relOldPrice.toLocaleString('es-MX')} MXN</div>` : ''}
+                            </div>
                         </div>
                     </div>
-                `).join('');
+                `}).join('');
             }
             
             } catch(error) {

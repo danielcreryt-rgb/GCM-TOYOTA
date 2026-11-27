@@ -9,9 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&amp;family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet">
-<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2" type="image/x-icon">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
 <!-- Tailwind CSS -->
 <style>
   html { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in-out; }
@@ -98,262 +99,920 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
     </style>
+    <!-- Firebase Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <!-- GCM Finance System -->
+    <link rel="stylesheet" href="gcm-finance.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="gcm-finance.js"></script>
+    <script src="gcm-financiamiento-ui.js"></script>
 </head>
 <body class="text-on-surface">
-<!-- TopNavBar -->
-<nav class="fixed top-0 w-full z-50 bg-white/70 dark:bg-zinc-950/70 backdrop-blur-lg shadow-[0_20px_40px_rgba(26,28,28,0.06)]">
-<div class="flex justify-between items-center pl-6 md:pl-12 pr-6 md:pr-8 h-[69px] max-w-screen-2xl mx-auto">
+<!-- TopNavBar Unificado GCM -->
+<nav class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-xl border-b border-zinc-200/70 shadow-[0_10px_30px_rgba(26,28,28,0.04)]">
+<div class="flex justify-between items-center px-5 md:px-10 h-[68px] max-w-screen-2xl mx-auto">
 <div class="font-headline z-50">
     <a href="index.html" class="flex flex-col items-start leading-none">
         <div class="flex items-center">
             <span class="text-primary font-black text-xl mr-0.5" style="color: rgb(255, 87, 34);">//</span>
-            <span class="text-zinc-900 dark:text-zinc-50 font-black text-xl tracking-tighter">GCM</span>
+            <span class="text-zinc-900 font-black text-xl tracking-tighter">GCM</span>
         </div>
         <span class="text-primary font-bold text-[10px] tracking-[0.1em] mt-0 ml-0" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
     </a>
 </div>
-<div class="hidden lg:flex gap-[45px] items-center">
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 font-headline tracking-tight transition-all duration-300" href="catalogo.html" style="">Inventario</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 font-headline tracking-tight transition-all duration-300" href="ofertas.html">
-    <div class="flex flex-col items-center leading-[0.85]">
-        <span>Ofertas</span>
-        <span>Especiales</span>
-    </div>
-</a>
-<a class="text-orange-700 dark:text-orange-500 border-b-2 border-orange-700 pb-1 hover:opacity-80 font-headline tracking-tight transition-all duration-300" href="financiamiento.html" style="">Financiamiento</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 font-headline tracking-tight transition-all duration-300" href="servicios.html" style="">Servicios</a>
-<a class="text-zinc-600 dark:text-zinc-400 hover:text-orange-600 font-headline tracking-tight transition-all duration-300" href="testimonios.html" style="">Nosotros</a>
+<div class="hidden lg:flex gap-8 xl:gap-10 items-center text-sm font-semibold font-headline tracking-tight">
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="index.html">Inicio</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="catalogo.html">Inventario</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="ofertas.html">Ofertas Especiales</a>
+    <a class="text-[#B02F00] font-bold border-b-2 border-[#FF5722] pb-1 transition-colors whitespace-nowrap" href="financiamiento.html">Financiamiento</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="servicios.html">Servicios</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="testimonios.html">Nosotros</a>
 </div>
-<div class="hidden lg:flex items-center gap-6 border-l border-zinc-200 pl-6 ml-4">
-<a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all" style="" title="Ubicación">location_on</a>
-<a href="login.html" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all" style="" title="Panel Admin">person</a>
-<a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg font-bold hover:bg-primary-container active:scale-95 duration-200 transition-all shadow-lg shadow-primary/20" style="">
-                    Prueba de Manejo
-                </a>
+<div class="hidden lg:flex items-center gap-3 border-l border-zinc-200 pl-5">
+    <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Ubicación en Durango">
+        <span class="material-symbols-outlined text-[18px]">location_on</span>
+        <span>Ubicación</span>
+    </a>
+    <a href="login.html" class="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Panel Admin">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+    </a>
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl text-xs font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 duration-200 transition-all shadow-md shadow-primary/20 whitespace-nowrap">
+        Prueba de Manejo
+    </a>
 </div>
 <!-- Mobile Actions -->
-<div class="flex lg:hidden items-center gap-4 z-50">
-    <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all">location_on</a>
-    <a href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="material-symbols-outlined text-zinc-600 hover:text-orange-600 transition-all">chat</a>
-    <button id="mobile-menu-btn" class="material-symbols-outlined text-3xl text-zinc-800 focus:outline-none">menu</button>
-    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-primary-container active:scale-95 transition-all">Agendar</a>
+<div class="flex lg:hidden items-center gap-2.5 z-50">
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-3.5 py-2 rounded-lg text-[11px] font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 transition-all">
+        Agendar
+    </a>
+    <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" class="w-10 h-10 rounded-xl bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-800 focus:outline-none transition-colors">
+        <span class="material-symbols-outlined text-2xl">menu</span>
+    </button>
 </div>
 </div>
 </nav>
-<main class="pt-[72px]">
-<!-- Hero Section: Compact Internal Header -->
-<!-- Hero Section: Premium Background Style -->
-<section class="relative py-20 md:py-28 overflow-hidden bg-zinc-900 transition-all duration-500">
+<main class="pt-[68px]">
+<!-- Hero Section: Financiamiento GCM -->
+<section class="relative py-14 md:py-20 overflow-hidden bg-zinc-950 border-b border-zinc-800">
     <!-- Background Image with Overlay -->
     <div class="absolute inset-0 z-0">
-        <img src="portada_financiamiento.jpeg" class="w-full h-full object-cover opacity-50" alt="Financiamiento GCM Automotors">
-        <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-900/60 to-transparent"></div>
+        <img src="portada_financiamiento.jpeg" class="w-full h-full object-cover opacity-45" alt="Financiamiento GCM Automotors">
+        <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/40"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-[#FF5722]/20 rounded-full blur-[120px] pointer-events-none"></div>
     </div>
 
-    <div class="max-w-screen-2xl mx-auto px-12 relative z-10">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-12">
-            <div class="max-w-2xl text-center md:text-left">
-                <nav aria-label="Breadcrumb" class="flex justify-center md:justify-start mb-6 text-primary-fixed-dim font-label font-bold uppercase tracking-[0.2em] text-[10px]">
-                    <span class="opacity-60">Inicio</span>
-                    <span class="mx-2 opacity-40">/</span>
-                    <span class="text-primary">Financiamiento</span>
-                </nav>
-                <h1 class="text-5xl md:text-7xl font-headline font-black tracking-tighter leading-none text-white mb-6">
-                    Financiamiento a tu <span class="text-primary italic text-6xl">Medida</span>
+    <div class="max-w-screen-2xl mx-auto px-5 md:px-10 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 text-center md:text-left space-y-4">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                    <a href="index.html" class="hover:text-white transition-colors inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm text-[#FF5722]">home</span>
+                        Inicio
+                    </a>
+                    <span class="text-zinc-600">/</span>
+                    <span class="text-[#FF5722]">Financiamiento Automotriz</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-white text-[11px] font-extrabold uppercase tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-[#FF5722] animate-pulse"></span>
+                    <span>Simulador Informativo · BBVA y Scotiabank</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-headline font-black tracking-tight text-white leading-tight">
+                    Financiamiento a tu <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FF5722] to-amber-400">Medida</span>
                 </h1>
-                <p class="text-lg md:text-xl text-zinc-300 font-light leading-relaxed mb-8 max-w-xl">
-                    Te ayudamos a conseguir el financiamiento que mejor se adapte a lo que buscas. Un proceso rápido, claro y con asesoría personalizada para que estrenes sin complicaciones.
+                <p class="text-sm md:text-base text-zinc-300 leading-relaxed max-w-xl mx-auto md:mx-0">
+                    Contamos con acceso a créditos automotrices en <strong class="text-white">BBVA</strong>, <strong class="text-white">Scotiabank</strong>, <strong class="text-white">CrediGO</strong> y <strong class="text-white">Caja Hipódromo (Auto Hipódromo)</strong> con el respaldo de ser <strong class="text-amber-400">Socios Oficiales ANCA</strong>. Realiza una simulación informativa sobre saldo insoluto y consulta una tabla de amortización estimada.
                 </p>
-                <div class="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
-                    <a href="https://wa.me/5216181019601?text=Hola,%20estoy%20interesado%20en%20opciones%20de%20financiamiento,%20%C2%BFme%20pueden%20brindar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="bg-primary text-on-primary px-10 py-4 rounded-xl font-headline text-sm font-bold uppercase tracking-widest hover:bg-primary-container transition-all duration-300 shadow-2xl shadow-primary/40 inline-flex items-center gap-3">
-                        <span class="material-symbols-outlined text-lg">chat</span>
-                        Contáctanos
+                <div class="pt-2 flex flex-wrap items-center gap-3 justify-center md:justify-start">
+                    <a href="#simulador-financiero" class="bg-gradient-to-r from-[#B02F00] to-[#FF5722] text-white px-7 py-3.5 rounded-xl font-headline text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition-all shadow-lg shadow-[#FF5722]/30 inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">calculate</span>
+                        <span>Usar Simulador Ahora</span>
+                    </a>
+                    <a href="#requisitos-credito" class="bg-white/10 hover:bg-white/15 text-white border border-white/15 px-6 py-3.5 rounded-xl font-headline text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg text-[#FF5722]">fact_check</span>
+                        <span>Ver Requisitos</span>
                     </a>
                 </div>
             </div>
-<!-- Brand & Trust Section -->
-<div class="flex flex-col items-center md:items-end gap-6 border-l-0 md:border-l border-stone-200 md:pl-16">
-<div class="bg-white p-4 rounded-xl border border-stone-100 shadow-sm">
-<div class="flex flex-col items-center gap-1 py-2">
-<div class="font-headline flex flex-col items-start leading-none transform -translate-y-2">
-    <div class="flex items-center">
-        <span class="text-primary font-black text-2xl mr-1" style="color: rgb(255, 87, 34);">//</span>
-        <span class="text-zinc-900 font-black text-2xl tracking-tighter">GCM</span>
-    </div>
-    <span class="text-primary font-bold text-[12px] tracking-[0.1em] mt-1 ml-0" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
-</div>
-<div class="h-1 w-full bg-primary/20 rounded-full overflow-hidden">
-<div class="h-full w-2/3 bg-primary"></div>
-</div>
-<div class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mt-2">Satisfacción de Nuestros Clientes</div>
-</div>
-</div>
-<div class="flex items-center gap-3 bg-white px-4 py-2 rounded-full border border-stone-100 shadow-sm">
-<div class="flex gap-0.5">
-<span class="material-symbols-outlined text-yellow-500 text-lg fill-1">star</span>
-</div>
-<span class="font-headline font-bold text-sm text-stone-800">4.9 de Calificación</span>
-<span class="w-1 h-1 rounded-full bg-stone-300"></span>
-<span class="text-xs text-stone-500 font-medium uppercase tracking-tight">Profesional</span>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 1: Financiamiento Bancario -->
-<section class="py-32 bg-surface">
-<div class="max-w-screen-2xl mx-auto px-8">
-<div class="flex flex-col md:flex-row gap-16 items-center">
-<div class="w-full md:w-1/2">
-<div class="relative group">
-<div class="absolute -inset-4 bg-primary-fixed/30 rounded-xl blur-2xl group-hover:bg-primary-fixed/50 transition duration-500"></div>
-<img class="relative rounded-xl w-full h-[500px] object-cover" loading="lazy" data-alt="Minimalist luxury office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3WmuVJ59q-keWQuXFizdQvQzJXqZG08trfoulgIS7Uqg9NrySsJ-kFdZUS0KI1Yy2DlHuGJDXygKzjnmxzpGgRu73wwUrI5lD9Ho2A3v9Ow4aj2KqaivIBgj2HPEo68nXD90_fpU2eU91ybrvgEqBmSpkTSRYcMHzefdyC5OC8IEyEuHsFZCudSR5jQR8_SJHnfYmZsgMLn9-yfrB0eJMn-iucTHnAevGRzit3ImyV-2Pj7AYr-3DLbmm5DzgwzfYqWE8QrOrgbJV"/>
-</div>
-</div>
-<div class="w-full md:w-1/2 space-y-8">
-<div class="flex items-center gap-4">
-<div class="h-px w-12 bg-primary"></div>
-<span class="text-primary font-bold uppercase tracking-widest text-xs font-label">Socios Estratégicos</span>
-</div>
-<h2 class="text-4xl md:text-5xl font-headline font-extrabold tracking-tight text-on-surface leading-tight">
-                        Financiamiento Bancario Disponible
-                    </h2>
-<p class="text-xl text-on-surface-variant font-light leading-relaxed">
-                        Trabajamos con los bancos más importantes para conseguirte los mejores planes de pago y condiciones del mercado.
-                    </p>
-<div class="p-8 bg-surface-container-low rounded-xl border-l-4 border-primary">
-<div class="flex gap-4 items-start">
-<span class="material-symbols-outlined text-primary text-3xl">verified_user</span>
-<div>
-<h4 class="font-headline font-bold text-lg mb-2">Compromiso de Calidad</h4>
-<p class="text-on-surface-variant font-medium">
-                                    Para garantizar las mejores condiciones, es <span class="text-primary font-bold">indispensable contar con buen historial crediticio.</span>
-</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 2: Requisitos de Crédito (Bento Grid) -->
-<section class="py-32 bg-surface-container-low">
-<div class="max-w-screen-2xl mx-auto px-8">
-<div class="text-center mb-20">
-<h2 class="text-4xl md:text-5xl font-headline font-extrabold tracking-tight mb-4">Requisitos de Crédito</h2>
-<div class="w-20 h-1 bg-primary mx-auto"></div>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-<!-- Requirement 1 -->
-<div class="bg-surface-container-lowest p-12 rounded-xl group hover:bg-primary transition-all duration-500 flex flex-col justify-between">
-<div class="space-y-6">
-<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center group-hover:bg-on-primary transition-colors duration-500">
-<span class="material-symbols-outlined text-primary group-hover:text-primary text-3xl">cake</span>
-</div>
-<h3 class="text-2xl font-headline font-bold group-hover:text-on-primary transition-colors duration-500">Rango de Edad</h3>
-<p class="text-on-surface-variant group-hover:text-on-primary/80 transition-colors duration-500 leading-relaxed">
-                            Ser mayor de 21 años y menor de 69 años al momento de la solicitud del crédito.
-                        </p>
-</div>
-</div>
-<!-- Requirement 2 -->
-<div class="bg-surface-container-lowest p-12 rounded-xl group hover:bg-primary transition-all duration-500 flex flex-col justify-between">
-<div class="space-y-6">
-<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center group-hover:bg-on-primary transition-colors duration-500">
-<span class="material-symbols-outlined text-primary group-hover:text-primary text-3xl">badge</span>
-</div>
-<h3 class="text-2xl font-headline font-bold group-hover:text-on-primary transition-colors duration-500">Identificación</h3>
-<p class="text-on-surface-variant group-hover:text-on-primary/80 transition-colors duration-500 leading-relaxed">
-                            Contar con identificación oficial vigente (INE o Pasaporte) para validación de identidad inmediata.
-                        </p>
-</div>
-</div>
-<!-- Requirement 3 -->
-<div class="bg-surface-container-lowest p-12 rounded-xl group hover:bg-primary transition-all duration-500 flex flex-col justify-between">
-<div class="space-y-6">
-<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center group-hover:bg-on-primary transition-colors duration-500">
-<span class="material-symbols-outlined text-primary group-hover:text-primary text-3xl">account_balance_wallet</span>
-</div>
-<h3 class="text-2xl font-headline font-bold group-hover:text-on-primary transition-colors duration-500">Solvencia</h3>
-<p class="text-on-surface-variant group-hover:text-on-primary/80 transition-colors duration-500 leading-relaxed">
-                            Comprobante de ingresos de los últimos 3 meses y comprobante de domicilio reciente.
-                        </p>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 3: Promoción Especial -->
-<section class="py-32 relative overflow-hidden">
-<div class="absolute inset-0 z-0">
-<div class="absolute inset-0 bg-stone-900/90 mix-blend-multiply"></div>
-<img class="w-full h-full object-cover" loading="lazy" data-alt="Interior of a luxury supercar cabin" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC14BgM2v098maekR6MVH65ae-q-SJXoAXt6z4ESVqP7hBphRQibPIihty8YUk0MnERS3gRX9lLFWtt1sV_AexAImXsfwZr53nLU9pbKZLvBdWhhPts9cv5IpCFuU-KrJ37UZwgXO5TspuIcoXiGMNOdqUnzTXY4XMHyu9jnLPUOnXZ_LLV-EGSSeI1_FLfMzBxqiEyNJrO-WxYuqr_WCtLYfyHmfVfQbZTaDR4ibrz9JptT-XSCZjX3bnUue3dIMO9pfSRUxp424Et"/>
-</div>
-<div class="relative z-10 max-w-screen-2xl mx-auto px-8">
-<div class="bg-surface/10 backdrop-blur-3xl border border-white/10 p-12 md:p-24 rounded-2xl max-w-4xl mx-auto">
-<div class="text-center space-y-12">
-<div class="inline-block bg-primary text-on-primary px-8 py-2 rounded-full font-label font-bold uppercase tracking-[0.2em] text-xs">
-                        Oportunidad Exclusiva
-                    </div>
-<h2 class="text-5xl md:text-7xl font-headline font-black tracking-tighter text-white leading-none">
-                        3 MESES <span class="text-primary">SIN INTERESES</span>
-</h2>
-<p class="text-2xl text-stone-300 font-light max-w-2xl mx-auto italic">
-                        Disfruta de la libertad financiera absoluta con nuestros planes de financiamiento exclusivos diseñados para ti.
-                    </p>
-<div class="flex flex-col md:flex-row items-center justify-center gap-12 py-8 border-y border-white/10">
-    <div class="text-center">
-        <span class="block text-4xl font-headline font-bold text-white">70%</span>
-        <span class="text-zinc-400 font-label uppercase tracking-widest text-xs">Enganche Mínimo</span>
-    </div>
-    <div class="hidden md:block w-px h-12 bg-white/20"></div>
-    <div class="text-center">
-        <span class="block text-4xl font-headline font-bold text-white">0%</span>
-        <span class="text-zinc-400 font-label uppercase tracking-widest text-xs">Comisión Apertura</span>
-    </div>
-</div>
 
-</div>
-</div>
-</div>
+            <!-- Right Column: Quick Rates Summary Card -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="w-full max-w-md bg-zinc-900/80 backdrop-blur-xl border border-white/15 rounded-3xl p-6 text-white shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[#FF5722] font-black text-lg">//</span>
+                            <span class="font-headline font-black text-sm tracking-tight">PARÁMETROS DE CRÉDITO GCM</span>
+                        </div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">Tasa Preferencial</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#EC111A]"></span>
+                                <span class="text-xs font-extrabold text-white">Scotiabank</span>
+                            </div>
+                            <span class="font-headline font-black text-2xl text-[#FF5722]">13.99%</span>
+                            <span class="block text-[10px] text-emerald-300 font-bold mt-0.5">11.00% con 40% eng. · Apertura 2.5%</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#004481]"></span>
+                                <span class="text-xs font-extrabold text-white">BBVA</span>
+                            </div>
+                            <span class="font-headline font-black text-2xl text-white">14.99%</span>
+                            <span class="block text-[10px] text-zinc-400 mt-0.5">Tasa anual · Apertura 3%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-zinc-300 pt-1">
+                        <span>Hasta <strong class="text-white">80% de enganche</strong></span>
+                        <span>•</span>
+                        <span>De <strong class="text-white">12 hasta 60 meses</strong></span>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <img src="logoanca.png" alt="Socio ANCA" class="h-7 w-auto object-contain shrink-0">
+                            <span class="text-[11px] font-bold text-zinc-300 leading-tight">Agencia Socia <strong class="text-white">ANCA</strong><br><span class="text-[10px] text-zinc-400">Trámite 100% seguro</span></span>
+                        </div>
+                        <a href="#convenios-financieros" class="px-2.5 py-1 rounded-lg bg-[#FF5722]/20 hover:bg-[#FF5722]/30 border border-[#FF5722]/40 text-[10px] font-extrabold text-white transition-colors">CrediGO · Caja Hipódromo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
-<!-- Stats Section (Ribbon Effect) -->
-<section class="bg-surface-container-highest py-16">
-<div class="max-w-screen-2xl mx-auto px-8">
-<div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-<div>
-<span class="block text-5xl font-headline font-extrabold text-primary mb-2">50+</span>
-<span class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Créditos Aprobados</span>
-</div>
-<div>
-<span class="block text-5xl font-headline font-extrabold text-primary mb-2">48h</span>
-<span class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Entrega Promedio</span>
-</div>
-<div>
-<span class="block text-5xl font-headline font-extrabold text-primary mb-2">98%</span>
-<span class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Clientes Satisfechos</span>
-</div>
-</div>
-</div>
+<!-- Simulador y Cotizador Automotriz Completo GCM -->
+<section id="simulador-financiero" class="py-16 md:py-24 bg-[#F4F4F6] border-b border-zinc-200/80">
+    <div class="max-w-screen-2xl mx-auto px-4 sm:px-8">
+        <!-- Encabezado del Simulador -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+            <div>
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="h-0.5 w-10 bg-[#FF5722]"></div>
+                    <span class="text-[#B02F00] font-bold uppercase tracking-widest text-xs font-label">Simulador Financiero Profesional</span>
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-headline font-black tracking-tight text-zinc-900 leading-none">
+                    Simulador y Tabla de <span class="text-[#FF5722]">Amortización</span>
+                </h2>
+            </div>
+            <p class="text-sm text-zinc-600 max-w-xl leading-relaxed">
+                Simula un plan de pagos estimado sobre saldo insoluto con <strong class="text-zinc-900">BBVA</strong> o <strong class="text-zinc-900">Scotiabank</strong>. Los montos son únicamente informativos; la aprobación del crédito, tasa y mensualidad final dependen directamente de la institución financiera.
+            </p>
+        </div>
+
+        <!-- Alerta de estado en caso de vehículo no encontrado o pérdida de conexión -->
+        <div id="gcm-full-status-alert" class="hidden mb-8 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3">
+            <span class="material-symbols-outlined text-amber-600 shrink-0">info</span>
+            <p id="gcm-full-status-text" class="text-xs sm:text-sm font-semibold"></p>
+        </div>
+
+        <!-- Grid Principal: Configuración (Izquierda) + Resumen Ejecutivo y Desglose (Derecha) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- COLUMNA IZQUIERDA (5 cols): Panel de Configuración -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-zinc-200/80 space-y-7">
+                <!-- Selector de Vehículo del Inventario o Modo Manual -->
+                <div class="space-y-3">
+                    <label for="gcm-full-car-select" class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-[#FF5722]">directions_car</span>
+                        1. Vehículo a Cotizar
+                    </label>
+                    <select id="gcm-full-car-select" class="w-full rounded-xl border-zinc-300 bg-zinc-50 text-zinc-900 font-bold text-sm py-3 px-4 focus:border-[#FF5722] focus:ring-[#FF5722]">
+                        <option value="__manual__">Simulación Libre (Ingresar precio manualmente)</option>
+                    </select>
+
+                    <!-- Tarjeta del Vehículo Seleccionado desde Ficha / Inventario -->
+                    <div id="gcm-full-vehicle-banner" class="hidden mt-3 p-4 rounded-xl bg-zinc-900 text-white flex flex-col sm:flex-row items-center gap-4">
+                        <img id="gcm-full-vehicle-img" src="portada_financiamiento.jpeg" alt="Vehículo GCM" class="w-full sm:w-24 h-20 object-cover rounded-lg shrink-0 border border-white/10"/>
+                        <div class="flex-1 text-center sm:text-left">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-[#FF5722]">Vehículo Seleccionado</span>
+                            <h3 id="gcm-full-vehicle-title" class="text-base font-black font-headline leading-tight mt-0.5">Vehículo GCM</h3>
+                            <p id="gcm-full-vehicle-sub" class="text-xs text-zinc-300 mt-1 gcm-tabular-nums">Precio oficial: $0 MXN</p>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-2.5">
+                                <a id="gcm-full-back-to-car" href="catalogo.html" class="text-[11px] font-bold text-zinc-300 hover:text-white underline inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">arrow_back</span> Volver a la ficha
+                                </a>
+                                <button type="button" id="gcm-full-switch-manual" class="text-[11px] font-bold text-[#FF5722] hover:underline">
+                                    Modificar precio manualmente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controles de Precio Manual (visibles cuando no viene bloqueado desde una ficha) -->
+                    <div id="gcm-full-manual-wrap" class="space-y-3 pt-2">
+                        <div>
+                            <label for="gcm-full-price-input" class="block text-xs font-bold text-zinc-600 mb-1">Precio del Automóvil (MXN)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-zinc-500">$</span>
+                                <input id="gcm-full-price-input" type="number" min="50000" max="10000000" step="5000" value="350000" class="w-full pl-8 pr-16 py-3 rounded-xl border-zinc-300 font-headline font-black text-lg text-zinc-900 focus:border-[#FF5722] focus:ring-[#FF5722] gcm-tabular-nums"/>
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">MXN</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Selección de Banco (BBVA vs Scotiabank) -->
+                <div class="space-y-3 pt-4 border-t border-zinc-100">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-[#FF5722]">account_balance</span>
+                        2. Banco y Tasa Anual
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" data-gcm-full-bank="bbva" class="gcm-bank-card active">
+                            <div class="flex items-center justify-between w-full">
+                                <div class="flex items-center gap-2 min-h-[26px]">
+                                    <img src="bbva.png" alt="BBVA" class="h-5 w-auto object-contain"/>
+                                </div>
+                                <span class="gcm-bank-check">
+                                    <span class="material-symbols-outlined text-[14px]">check</span>
+                                </span>
+                            </div>
+                            <div class="mt-2.5 flex items-baseline justify-between">
+                                <span class="text-[11px] text-zinc-500 font-medium">Tasa Anual · Apertura 3%</span>
+                                <span class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">14.99%</span>
+                            </div>
+                        </button>
+
+                        <button type="button" data-gcm-full-bank="scotiabank" class="gcm-bank-card">
+                            <div class="flex items-center justify-between w-full">
+                                <div class="flex items-center gap-2 min-h-[26px]">
+                                    <img src="scotiabank.png" alt="Scotiabank" class="h-5 w-auto max-w-[130px] object-contain"/>
+                                </div>
+                                <span class="gcm-bank-check">
+                                    <span class="material-symbols-outlined text-[14px]">check</span>
+                                </span>
+                            </div>
+                            <div class="mt-2.5 flex items-baseline justify-between">
+                                <span class="text-[11px] text-zinc-500 font-medium">Apertura 2.5% · 11% con 40% eng.</span>
+                                <span id="gcm-full-scotia-card-rate" class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">13.99%</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Opción de Garantía Extendida Scotiabank (Desmarcada por defecto, la gente la puede poner o quitar) -->
+                    <label id="gcm-full-warranty-box" class="hidden mt-2.5 p-3.5 rounded-xl bg-orange-50/70 border border-orange-200/80 flex items-center justify-between gap-3 cursor-pointer hover:bg-orange-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <input id="gcm-full-warranty-check" type="checkbox" class="w-4 h-4 rounded text-[#FF5722] border-zinc-300 focus:ring-[#FF5722] cursor-pointer"/>
+                            <div>
+                                <span class="text-xs font-headline font-extrabold text-zinc-900 block">Agregar Garantía Extendida · 24 meses o 40,000 km</span>
+                                <span class="text-[11px] text-zinc-600">Opcional en Scotiabank (marca la casilla para incluirla o quitarla)</span>
+                            </div>
+                        </div>
+                        <span id="gcm-full-warranty-price" class="font-headline font-black text-xs text-[#B02F00] bg-white px-2.5 py-1 rounded-lg border border-orange-200/80 shrink-0 gcm-tabular-nums">+$9,860.00</span>
+                    </label>
+                </div>
+
+                <!-- 3. Enganche Libre de 1% en 1% (20% a 80%) -->
+                <div class="space-y-3 pt-4 border-t border-zinc-100">
+                    <div class="flex items-center justify-between">
+                        <label for="gcm-full-eng-slider" class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-base text-[#FF5722]">payments</span>
+                            3. Enganche Libre (20% a 80%)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center bg-zinc-100 rounded-lg px-2 py-1 border border-zinc-200">
+                                <input id="gcm-full-eng-input" type="number" min="20" max="80" step="1" value="20" class="w-12 bg-transparent border-0 p-0 text-right font-headline font-black text-xs text-zinc-900 focus:ring-0 gcm-tabular-nums"/>
+                                <span class="text-xs font-bold text-zinc-600 ml-0.5">%</span>
+                            </div>
+                            <span id="gcm-full-eng-pct" class="hidden">20%</span>
+                            <span id="gcm-full-eng-money" class="text-base font-black font-headline text-[#B02F00] gcm-tabular-nums">$70,000.00 MXN</span>
+                        </div>
+                    </div>
+
+                    <input id="gcm-full-eng-slider" class="gcm-slider" type="range" min="20" max="80" step="1" value="20"/>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-zinc-400 font-semibold">20%</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-gcm-full-pct="20" class="gcm-pct-chip active">20%</button>
+                            <button type="button" data-gcm-full-pct="30" class="gcm-pct-chip">30%</button>
+                            <button type="button" data-gcm-full-pct="40" class="gcm-pct-chip">40%</button>
+                            <button type="button" data-gcm-full-pct="50" class="gcm-pct-chip">50%</button>
+                            <button type="button" data-gcm-full-pct="75" class="gcm-pct-chip">75%</button>
+                        </div>
+                        <span class="text-[11px] text-zinc-400 font-semibold">80%</span>
+                    </div>
+                </div>
+
+                <!-- 4. Plazo del Crédito -->
+                <div class="space-y-3 pt-4 border-t border-zinc-100">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base text-[#FF5722]">calendar_month</span>
+                        4. Plazo en Meses
+                    </label>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <button type="button" data-gcm-full-term="12" class="gcm-term-pill">12M</button>
+                        <button type="button" data-gcm-full-term="18" class="gcm-term-pill">18M</button>
+                        <button type="button" data-gcm-full-term="24" class="gcm-term-pill">24M</button>
+                        <button type="button" data-gcm-full-term="36" class="gcm-term-pill">36M</button>
+                        <button type="button" data-gcm-full-term="48" class="gcm-term-pill active">48M</button>
+                        <button type="button" data-gcm-full-term="60" class="gcm-term-pill">60M</button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2.5 text-xs">
+                        <span class="material-symbols-outlined text-emerald-600 text-base shrink-0 mt-0.5">verified</span>
+                        <div>
+                            <strong>Con el 75% de enganche: 3 Meses Sin Intereses</strong> <span class="text-emerald-700 font-semibold">(*Aplica restricciones)</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparativa Rápida en Vivo: BBVA vs Scotiabank -->
+                <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">Comparativa de Mensualidad (Sin seguro de auto)</span>
+                        <span class="material-symbols-outlined text-sm text-zinc-400">compare_arrows</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-2.5 rounded-lg bg-white border border-zinc-200/70">
+                            <div class="font-bold text-zinc-800 flex items-center justify-between min-h-[18px]">
+                                <img src="bbva.png" alt="BBVA" class="h-3.5 w-auto object-contain"/>
+                                <span class="text-[10px] text-zinc-500">14.99%</span>
+                            </div>
+                            <div id="gcm-cmp-bbva-monthly" class="font-headline font-black text-zinc-900 mt-1.5 gcm-tabular-nums">$0.00 / mes</div>
+                            <div id="gcm-cmp-bbva-total" class="text-[10px] text-zinc-500 mt-0.5">Apertura 3% · Vida $5,000</div>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-zinc-200/70">
+                            <div class="font-bold text-zinc-800 flex items-center justify-between min-h-[18px]">
+                                <img src="scotiabank.png" alt="Scotiabank" class="h-3.5 w-auto max-w-[85px] object-contain"/>
+                                <span id="gcm-cmp-scotia-rate" class="text-[10px] text-zinc-500">13.99%</span>
+                            </div>
+                            <div id="gcm-cmp-scotia-monthly" class="font-headline font-black text-zinc-900 mt-1.5 gcm-tabular-nums">$0.00 / mes</div>
+                            <div id="gcm-cmp-scotia-total" class="text-[10px] text-zinc-500 mt-0.5">Garantía $9,860 · Vida $1,700 · Admin $696</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA (7 cols): Resultado Principal + Resumen Visual Fácil de Leer -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Tarjeta Principal Oscura de Mensualidad y Resumen Ejecutivo -->
+                <div class="gcm-result-hero rounded-2xl p-6 sm:p-8 shadow-2xl">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Tu Mensualidad Estimada</span>
+                                <span id="gcm-res-bank-badge" class="px-2.5 py-0.5 rounded-full bg-[#FF5722]/20 text-[#FF5722] border border-[#FF5722]/40 text-xs font-extrabold">
+                                    BBVA · Tasa Anual 14.99%
+                                </span>
+                            </div>
+                            <div id="gcm-res-first-monthly" class="text-4xl sm:text-5xl font-black font-headline text-[#FF5722] tracking-tight gcm-tabular-nums">
+                                $0.00 <span class="text-base font-semibold text-zinc-400">MXN / mes</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 mt-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 text-amber-300 text-xs font-bold">
+                                    <span class="material-symbols-outlined text-sm">info</span>
+                                    Sin seguro de auto agregado
+                                </span>
+                                <span class="text-xs text-zinc-300">
+                                    Plazo: <strong id="gcm-res-term" class="text-white">48 Meses</strong>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+                            <button type="button" id="gcm-full-pdf-btn" class="bg-[#FF5722] hover:bg-[#F4511E] text-white px-6 py-3.5 rounded-xl font-headline font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#FF5722]/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+                                Descargar Cotización PDF
+                            </button>
+                            <a id="gcm-full-wa-btn" href="https://wa.me/5216181019601" target="_blank" class="bg-[#25D366] hover:bg-[#20bd59] text-white px-6 py-3 rounded-xl font-headline font-extrabold text-xs uppercase tracking-wider shadow-lg transition-all flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-base">chat</span>
+                                Consultar por WhatsApp
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 3 Indicadores Clave Generales del Crédito -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tu Enganche</span>
+                            <span id="gcm-res-initial-out" class="block text-lg font-black font-headline text-white mt-1 gcm-tabular-nums">$0.00 MXN</span>
+                            <span id="gcm-res-initial-out-sub" class="block text-[10px] text-zinc-400 mt-0.5">20% del valor del auto</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Monto Total a Financiar</span>
+                            <span id="gcm-res-financed-amount" class="block text-lg font-black font-headline text-white mt-1 gcm-tabular-nums">$0.00 MXN</span>
+                            <span id="gcm-res-financed-sub" class="block text-[10px] text-zinc-400 mt-0.5">Capital del auto + conceptos del plan</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <span id="gcm-res-opening-title" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Comisión por Apertura + IVA</span>
+                            <span id="gcm-res-grand-total" class="block text-lg font-black font-headline text-[#FF5722] mt-1 gcm-tabular-nums">$0.00 MXN</span>
+                            <span id="gcm-res-opening-sub" class="block text-[10px] text-zinc-400 mt-0.5">3% + IVA BBVA / 2.5% + IVA Scotiabank</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen Visual de tu Cotización (Cerrado por defecto, desplegable al hacer clic) -->
+                <div class="bg-white rounded-2xl shadow-lg border border-zinc-200/80 overflow-hidden">
+                    <!-- Cabecera clicable con título, badge de tasa y botón para abrir/cerrar -->
+                    <div id="gcm-toggle-plan-header" class="p-6 sm:p-7 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-zinc-50/80 transition-colors select-none">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-[#FF5722] shrink-0">
+                                <span class="material-symbols-outlined text-xl">auto_graph</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-black font-headline text-zinc-900 leading-tight">Tu Plan de un Vistazo</h3>
+                                <p class="text-xs text-zinc-500">Presiona para ver cómo se integra tu monto a financiar y tu mensualidad</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span id="gcm-res-rate" class="hidden sm:inline-block px-3.5 py-1.5 rounded-full bg-zinc-900 text-white font-headline font-bold text-xs gcm-tabular-nums">14.99% Anual (BBVA)</span>
+                            <button type="button" id="gcm-toggle-plan-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#B02F00] border border-orange-200/80 font-headline font-extrabold text-xs transition-all cursor-pointer">
+                                <span id="gcm-toggle-plan-label">Ver desglose</span>
+                                <span id="gcm-toggle-plan-icon" class="material-symbols-outlined text-base">expand_more</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cuerpo desplegable (Cerrado por defecto con hidden) -->
+                    <div id="gcm-plan-body-container" class="hidden px-6 pb-6 sm:px-8 sm:pb-8 pt-2 border-t border-zinc-100 space-y-6">
+
+                    <!-- Barra de Progreso Visual: Valor del Auto vs Enganche vs Capital del Auto -->
+                    <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="text-zinc-500 font-semibold">Valor del Auto:</span>
+                                <span id="gcm-bd-vehicle-price" class="font-headline font-black text-zinc-900 gcm-tabular-nums">$0.00</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="text-[#FF5722] font-bold flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FF5722]"></span>
+                                    Enganche <span id="gcm-bd-down-payment-pct">(20%)</span>: <strong id="gcm-bd-down-payment" class="gcm-tabular-nums">$0.00</strong>
+                                </span>
+                                <span class="text-zinc-700 font-bold hidden sm:flex items-center gap-1.5">
+                                    Resto <span id="gcm-bd-financed-pct" class="text-zinc-900 font-black">(80%)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full h-3.5 rounded-full bg-zinc-900 overflow-hidden flex p-0.5">
+                            <div id="gcm-bd-visual-bar" class="h-full rounded-full bg-gradient-to-r from-[#FF5722] to-amber-500 transition-all duration-300" style="width: 20%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 1: Tarjetas Visuales de lo que integra el Monto Total a Financiar -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500">1. Conceptos Incluidos en el Monto a Financiar (Sin seguro de auto)</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <!-- Capital del auto después del enganche -->
+                            <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Capital del Auto</span>
+                                    <span class="material-symbols-outlined text-base text-zinc-400">directions_car</span>
+                                </div>
+                                <div id="gcm-bd-vehicle-capital" class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">$0.00</div>
+                                <span class="text-[10px] text-zinc-500 font-semibold mt-1">Después del enganche</span>
+                            </div>
+
+                            <!-- Garantía Extendida (Scotiabank: $9,860.00) -->
+                            <div id="gcm-bd-warranty-card" class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Garantía Extendida</span>
+                                    <span class="material-symbols-outlined text-base text-[#FF5722]">verified_user</span>
+                                </div>
+                                <div id="gcm-bd-warranty" class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">$9,860.00</div>
+                                <span id="gcm-bd-warranty-sub" class="text-[10px] text-zinc-500 font-semibold mt-1">24 meses o 40,000 km</span>
+                            </div>
+
+                            <!-- Vida con desempleo anual ($1,700 Scotiabank) / Seguro de vida ($5,000 BBVA) -->
+                            <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span id="gcm-bd-life-title" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Seguro de Vida</span>
+                                    <span class="material-symbols-outlined text-base text-emerald-600">favorite</span>
+                                </div>
+                                <div id="gcm-bd-life-insurance" class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">$5,000.00</div>
+                                <span id="gcm-bd-life-label" class="text-[10px] text-emerald-700 font-bold mt-1">Cargo único (BBVA)</span>
+                            </div>
+
+                            <!-- Administración anual ($696.00 Scotiabank) -->
+                            <div id="gcm-bd-admin-card" class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Administración</span>
+                                    <span class="material-symbols-outlined text-base text-blue-600">account_balance</span>
+                                </div>
+                                <div id="gcm-bd-admin-fee" class="text-base font-black font-headline text-zinc-900 gcm-tabular-nums">$696.00</div>
+                                <span id="gcm-bd-admin-sub" class="text-[10px] text-zinc-500 font-semibold mt-1">Cargo anual Scotiabank</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra Destacada: Monto Total a Financiar -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-[#FF5722] shrink-0">
+                                <span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">Monto Total a Financiar</span>
+                                <span id="gcm-bd-initial-financed" class="text-xl sm:text-2xl font-black font-headline text-white gcm-tabular-nums">$0.00</span>
+                                <span id="gcm-bd-financed-formula" class="text-[10px] text-zinc-400 block">Capital del auto + Seguro de vida (sin seguro de auto)</span>
+                            </div>
+                        </div>
+                        <div class="sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-white/10">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">Mensualidad en <span id="gcm-bd-term-summary" class="text-white">48 meses</span></span>
+                            <span id="gcm-bd-first-monthly" class="text-2xl sm:text-3xl font-black font-headline text-[#FF5722] gcm-tabular-nums">$0.00 / mes</span>
+                            <span class="text-[10px] text-amber-300 font-bold block">Ya incluye Capital + Intereses + IVA (Sin seguro de auto)</span>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2: 2 Tarjetas Visuales Limpias (Apertura/Primer Pago + Integración de la Mensualidad Estimada) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Tarjeta A: Comisión por Apertura y Primer Pago -->
+                        <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-base text-[#FF5722]">receipt_long</span>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">Apertura y Primer Pago</span>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center justify-between py-1.5 border-b border-zinc-200/70">
+                                    <span id="gcm-bd-opening-comm-label" class="text-zinc-600 font-medium">Comisión por apertura · 3% + IVA</span>
+                                    <span id="gcm-bd-opening-commission" class="font-headline font-black text-zinc-900 gcm-tabular-nums">$0.00</span>
+                                </div>
+                                <div id="gcm-bd-scotia-first-charge-row" class="flex items-center justify-between py-1.5 bg-orange-50/70 px-2.5 rounded-xl border border-orange-200/70">
+                                    <div>
+                                        <span class="text-[#B02F00] font-extrabold block">Primer pago · apertura + intereses + IVA</span>
+                                        <span class="text-[10px] text-zinc-500">Aplica al inicio del crédito</span>
+                                    </div>
+                                    <span id="gcm-bd-scotia-first-charge" class="font-headline font-black text-[#B02F00] text-sm gcm-tabular-nums">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta B: Integración de la Mensualidad Estimada (Capital + Intereses + IVA 16%) -->
+                        <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-base text-emerald-600">pie_chart</span>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">Integración de tu Mensualidad</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">1er Pago</span>
+                            </div>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between py-1 border-b border-zinc-200/70">
+                                    <span class="text-zinc-600 font-medium">Capital del primer pago</span>
+                                    <span id="gcm-bd-first-capital" class="font-headline font-bold text-zinc-900 gcm-tabular-nums">$0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1 border-b border-zinc-200/70">
+                                    <span class="text-zinc-600 font-medium">Intereses del primer pago</span>
+                                    <span id="gcm-bd-first-interest" class="font-headline font-bold text-zinc-900 gcm-tabular-nums">$0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1">
+                                    <span class="text-zinc-600 font-medium">IVA de los intereses (16%)</span>
+                                    <span id="gcm-bd-first-vat" class="font-headline font-bold text-zinc-900 gcm-tabular-nums">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Píldoras Visuales Rápidas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-amber-600 text-xl shrink-0">shield</span>
+                            <div class="text-[11px] leading-tight text-amber-950">
+                                <strong class="block font-extrabold">Sin seguro de auto</strong>
+                                Se cotiza aparte según unidad y C.P.
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200/80 flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-blue-600 text-xl shrink-0">trending_down</span>
+                            <div class="text-[11px] leading-tight text-blue-950">
+                                <strong class="block font-extrabold">Tasa 11% Scotiabank</strong>
+                                Aportando desde 40% de enganche.
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-emerald-600 text-xl shrink-0">bolt</span>
+                            <div class="text-[11px] leading-tight text-emerald-950">
+                                <strong class="block font-extrabold">3 Meses Sin Intereses</strong>
+                                Con 75% de enganche (*Restricciones).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nota informativa discreta -->
+                    <p id="gcm-full-disclaimer" class="text-[11px] text-zinc-400 leading-relaxed text-center pt-1">
+                        Cotización informativa sin seguro de auto agregado. Sujeta a aprobación de la institución financiera.
+                    </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA GENERAL DE PAGOS MENSUALES -->
+        <div class="mt-10 bg-white rounded-2xl shadow-lg border border-zinc-200/80 overflow-hidden">
+            <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#FF5722]">table_chart</span>
+                        <h3 class="text-xl sm:text-2xl font-black font-headline text-zinc-900">Tabla General de Mensualidades Estimadas</h3>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-1">
+                        Referencia general de pagos mensuales y disminución de saldo (mensualidades estimadas sin seguro agregado).
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="gcm-amort-pdf-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] text-white font-headline font-bold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-base">download</span>
+                        <span>Descargar PDF</span>
+                    </button>
+                    <button type="button" id="gcm-toggle-amort-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-headline font-bold text-xs uppercase tracking-wider transition-all shrink-0">
+                        <span id="gcm-toggle-amort-label">Ver tabla de mensualidades</span>
+                        <span id="gcm-toggle-amort-icon" class="material-symbols-outlined text-base">expand_more</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="gcm-amort-body-container" class="hidden p-4 sm:p-8 space-y-5">
+                <!-- Filtro rápido por Año del Crédito -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div id="gcm-amort-year-tabs" class="flex flex-wrap items-center gap-2"></div>
+                    <div class="flex items-center gap-4 text-[11px] font-semibold text-zinc-500">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Liquidación (Saldo $0.00)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Contenedor Desplazable de la Tabla (Sencilla y General) -->
+                <div class="gcm-amort-table-wrap rounded-xl border border-zinc-200">
+                    <table class="gcm-amort-table">
+                        <thead>
+                            <tr>
+                                <th class="text-left">No. Mes</th>
+                                <th class="text-right">Saldo Inicial</th>
+                                <th class="text-right">Abono a Capital</th>
+                                <th class="text-right">Mensualidad Estimada (Sin seguro)</th>
+                                <th class="text-right">Saldo Restante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gcm-amort-tbody">
+                            <!-- Filas generadas dinámicamente por gcm-financiamiento-ui.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Convenios con Bancos y Financieras (solo visual, independiente del simulador) -->
+<section id="convenios-financieros" class="relative py-16 md:py-20 bg-zinc-950 overflow-hidden border-b border-zinc-800">
+    <!-- Fondo: glow naranja + retícula sutil -->
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[760px] h-[340px] bg-[#FF5722]/15 rounded-full blur-[130px] pointer-events-none"></div>
+    <div class="absolute inset-0 opacity-[0.035] pointer-events-none" style="background-image: linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+    <div class="relative z-10 max-w-screen-2xl mx-auto px-5 md:px-10">
+        <!-- Encabezado -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10 md:mb-12">
+            <div class="text-center lg:text-left">
+                <div class="flex items-center justify-center lg:justify-start gap-3 mb-3">
+                    <div class="h-0.5 w-10 bg-[#FF5722]"></div>
+                    <span class="text-[#FF5722] font-bold uppercase tracking-[0.2em] text-xs">Convenios Vigentes</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-headline font-black tracking-tight text-white leading-[1.05]">
+                    Convenios con <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FF5722] to-amber-400">Bancos y Financieras</span>
+                </h2>
+            </div>
+            <p class="text-sm text-zinc-400 max-w-md leading-relaxed text-center lg:text-left mx-auto lg:mx-0">
+                Gestionamos tu crédito directamente desde la agencia con instituciones de confianza.
+            </p>
+        </div>
+
+        <!-- Logos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- BBVA -->
+            <div class="group relative bg-white rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:-translate-y-1.5 hover:shadow-[0_22px_45px_rgba(255,87,34,0.22)] transition-all duration-300 flex flex-col">
+                <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#004481] to-[#0284C7] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></span>
+                <div class="flex-1 flex items-center justify-center px-6 py-7 min-h-[116px] md:min-h-[132px]">
+                    <img src="bbva.png" alt="BBVA" loading="lazy" class="w-auto h-9 md:h-11 max-w-[165px] object-contain transition-transform duration-300 group-hover:scale-105">
+                </div>
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-zinc-50 border-t border-zinc-100">
+                    <span class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">Crédito Bancario</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        Convenio
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scotiabank -->
+            <div class="group relative bg-white rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:-translate-y-1.5 hover:shadow-[0_22px_45px_rgba(255,87,34,0.22)] transition-all duration-300 flex flex-col">
+                <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#EC111A] to-[#FF5722] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></span>
+                <div class="flex-1 flex items-center justify-center px-5 py-7 min-h-[116px] md:min-h-[132px]">
+                    <img src="scotiabank.png" alt="Scotiabank" loading="lazy" class="w-auto h-8 md:h-10 max-w-[195px] object-contain transition-transform duration-300 group-hover:scale-105">
+                </div>
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-zinc-50 border-t border-zinc-100">
+                    <span class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">Crédito Bancario</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        Convenio
+                    </span>
+                </div>
+            </div>
+
+            <!-- CreditoGO -->
+            <div class="sm:col-span-2 lg:col-span-1 group relative bg-white rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:-translate-y-1.5 hover:shadow-[0_22px_45px_rgba(255,87,34,0.22)] transition-all duration-300 flex flex-col">
+                <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1E3A8A] to-[#FF5722] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></span>
+                <div class="flex-1 flex items-center justify-center px-5 py-7 min-h-[116px] md:min-h-[132px]">
+                    <img src="creditogo.png" alt="CreditoGO" loading="lazy" class="w-auto h-8 md:h-10 max-w-[195px] object-contain transition-transform duration-300 group-hover:scale-105">
+                </div>
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-zinc-50 border-t border-zinc-100">
+                    <span class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">Financiera Automotriz</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        Convenio
+                    </span>
+                </div>
+            </div>
+
+            <!-- Caja Hipódromo + Auto Hipódromo (tarjeta doble conjunta) -->
+            <div class="sm:col-span-2 lg:col-span-2 group relative bg-white rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:-translate-y-1.5 hover:shadow-[0_22px_45px_rgba(255,87,34,0.22)] transition-all duration-300 flex flex-col">
+                <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#B02F00] to-[#FF5722] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></span>
+                <div class="flex-1 flex items-center justify-center gap-5 sm:gap-8 px-6 py-5 min-h-[116px] md:min-h-[132px]">
+                    <img src="caja-hipodromo.png" alt="Caja Hipódromo" loading="lazy" class="w-auto h-14 md:h-16 max-w-[40%] object-contain transition-transform duration-300 group-hover:scale-105">
+                    <span class="w-px h-12 bg-zinc-200 shrink-0"></span>
+                    <img src="auto-hipodromo.png" alt="Auto Hipódromo" loading="lazy" class="w-auto h-12 md:h-14 max-w-[48%] object-contain transition-transform duration-300 group-hover:scale-105">
+                </div>
+                <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-zinc-50 border-t border-zinc-100">
+                    <span class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">Caja Hipódromo · Auto Hipódromo</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        Convenio
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cierre: asesoría -->
+        <div class="mt-8 md:mt-10 flex flex-col md:flex-row items-center justify-between gap-4 p-4 md:p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <div class="flex items-center gap-3.5 text-left">
+                <div class="w-11 h-11 rounded-xl bg-[#FF5722]/15 border border-[#FF5722]/30 flex items-center justify-center text-[#FF5722] shrink-0">
+                    <span class="material-symbols-outlined text-2xl">support_agent</span>
+                </div>
+                <p class="text-xs sm:text-sm text-zinc-300 leading-snug">
+                    <strong class="text-white font-headline">¿No sabes cuál te conviene?</strong><br class="sm:hidden"> Te ayudamos a elegir la mejor opción para tu perfil.
+                </p>
+            </div>
+            <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20asesor%C3%ADa%20para%20elegir%20la%20mejor%20opci%C3%B3n%20de%20cr%C3%A9dito%20para%20mi%20auto." target="_blank" class="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-zinc-950 hover:bg-[#FF5722] hover:text-white font-headline font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg">
+                <span>Asesoría Gratis por WhatsApp</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Section 1:Requisitos de Crédito y Proceso Bancario -->
+<section id="requisitos-credito" class="py-20 bg-surface">
+    <div class="max-w-screen-2xl mx-auto px-5 md:px-10 space-y-16">
+        
+        <!-- Encabezado y Aviso de Historial Crediticio -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-3">
+                <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FF5722] block">Trámite Ágil y Transparente</span>
+                <h2 class="text-3xl md:text-4xl font-headline font-black tracking-tight text-zinc-900">
+                    Requisitos para Solicitar tu Crédito
+                </h2>
+                <p class="text-zinc-600 text-sm md:text-base leading-relaxed max-w-2xl">
+                    Tenemos acceso a créditos directos con <strong class="text-zinc-900">BBVA</strong>, <strong class="text-zinc-900">Scotiabank</strong>, <strong class="text-zinc-900">CrediGO</strong> y <strong class="text-zinc-900">Caja Hipódromo (Auto Hipódromo)</strong> para gestionar tu autorización en el menor tiempo posible y con el respaldo institucional de ser <strong class="text-zinc-900">Socios ANCA</strong>.
+                </p>
+            </div>
+            <div class="lg:col-span-5">
+                <div class="p-5 rounded-2xl bg-orange-50/80 border border-orange-200/80 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-[#FF5722] text-white flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-2xl">verified_user</span>
+                    </div>
+                    <div>
+                        <h3 class="font-headline font-extrabold text-sm text-zinc-900 mb-1">Compromiso de Calidad Crediticia</h3>
+                        <p class="text-xs text-zinc-700 leading-relaxed">
+                            Para acceder a las tasas preferenciales bancarias es <strong class="text-[#B02F00]">indispensable contar con buen historial en Buró de Crédito</strong> y comprobación de ingresos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Tarjetas de Requisitos -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-7 rounded-2xl border border-zinc-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF5722] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">cake</span>
+                        </div>
+                        <span class="font-headline font-black text-2xl text-zinc-200">01</span>
+                    </div>
+                    <h3 class="text-xl font-headline font-black text-zinc-900">Rango de Edad</h3>
+                    <p class="text-zinc-600 text-xs md:text-sm leading-relaxed">
+                        Ser mayor de <strong class="text-zinc-900">21 años</strong> y menor de <strong class="text-zinc-900">69 años</strong> al momento de ingresar la solicitud bancaria.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-bold text-emerald-600">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>Personas físicas y con actividad empresarial</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl border border-zinc-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF5722] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">badge</span>
+                        </div>
+                        <span class="font-headline font-black text-2xl text-zinc-200">02</span>
+                    </div>
+                    <h3 class="text-xl font-headline font-black text-zinc-900">Identificación y Domicilio</h3>
+                    <p class="text-zinc-600 text-xs md:text-sm leading-relaxed">
+                        Identificación oficial vigente (<strong class="text-zinc-900">INE o Pasaporte</strong>) y comprobante de domicilio reciente (no mayor a 3 meses).
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-bold text-emerald-600">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>Validación digital inmediata</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl border border-zinc-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF5722] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
+                        </div>
+                        <span class="font-headline font-black text-2xl text-zinc-200">03</span>
+                    </div>
+                    <h3 class="text-xl font-headline font-black text-zinc-900">Solvencia e Ingresos</h3>
+                    <p class="text-zinc-600 text-xs md:text-sm leading-relaxed">
+                        Últimos <strong class="text-zinc-900">3 meses de estados de cuenta bancarios</strong> o recibos de nómina para respaldar tu capacidad de pago.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-bold text-emerald-600">
+                    <span class="material-symbols-outlined text-base">check_circle</span>
+                    <span>Respuesta en 24 a 48 horas hábiles</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Promoción Especial 3 Meses Sin Intereses + Métricas -->
+        <div class="relative rounded-3xl overflow-hidden bg-zinc-950 text-white p-8 md:p-12 shadow-2xl border border-zinc-800">
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-[#FF5722]/20 rounded-full blur-[110px] pointer-events-none"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <span class="inline-block bg-[#FF5722] text-white px-4 py-1 rounded-full font-headline font-extrabold uppercase tracking-widest text-[10px]">
+                        Esquema de Corto Plazo · *Aplica restricciones
+                    </span>
+                    <h3 class="text-3xl md:text-5xl font-headline font-black tracking-tight leading-none">
+                        Plan <span class="text-[#FF5722]">3 Meses Sin Intereses</span>
+                    </h3>
+                    <p class="text-zinc-300 text-sm md:text-base leading-relaxed max-w-xl">
+                        Con el <strong class="text-white">75% de enganche</strong>, liquida el resto en <strong class="text-white">3 Meses Sin Intereses</strong>. Pregunta por nuestro esquema directo <span class="text-amber-300 font-semibold">(*Aplica restricciones)</span>.
+                    </p>
+                    <div class="pt-2">
+                        <a href="https://wa.me/5216181019601?text=Hola,%20me%20interesa%20informaci%C3%B3n%20sobre%20el%20plan%20de%203%20Meses%20Sin%20Intereses%20con%2075%25%20de%20enganche." target="_blank" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-zinc-950 hover:bg-[#FF5722] hover:text-white font-headline font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg">
+                            <span>Consultar Disponibilidad por WhatsApp</span>
+                            <span class="material-symbols-outlined text-base">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
+                        <span class="block text-3xl md:text-4xl font-headline font-black text-white">75%</span>
+                        <span class="text-zinc-400 font-label uppercase tracking-wider text-[10px] font-bold mt-1 block">Enganche Mínimo</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
+                        <span class="block text-3xl md:text-4xl font-headline font-black text-[#FF5722]">3 MSI</span>
+                        <span class="text-zinc-400 font-label uppercase tracking-wider text-[10px] font-bold mt-1 block">*Aplica restricciones</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
+                        <span class="block text-2xl font-headline font-black text-white">48h</span>
+                        <span class="text-zinc-400 font-label uppercase tracking-wider text-[10px] font-bold mt-0.5 block">Entrega Promedio</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
+                        <span class="block text-2xl font-headline font-black text-white">98%</span>
+                        <span class="text-zinc-400 font-label uppercase tracking-wider text-[10px] font-bold mt-0.5 block">Clientes Satisfechos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </section>
 </main>
 <!-- Side Navigation / Concierge Floating -->
-<div class="fixed right-4 bottom-8 flex flex-col gap-4 z-50">
-    <div class="flex flex-col gap-4 items-end">
+<div class="fixed right-4 bottom-8 flex flex-col gap-3 z-50">
+    <div class="flex flex-col gap-3 items-end">
         <!-- WhatsApp Trigger -->
-        <a href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="bg-[#25D366] text-white rounded-full p-4 shadow-2xl hover:scale-110 transition-transform flex items-center gap-3 group">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        <a href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="bg-[#25D366] text-white rounded-full p-3.5 shadow-2xl hover:scale-105 transition-transform flex items-center gap-2.5 group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Soporte WhatsApp</span>
         </a>
         <!-- Call Trigger -->
-        <a href="tel:+526181234567" class="bg-zinc-900 text-white rounded-full p-4 shadow-2xl hover:scale-110 transition-transform flex items-center gap-3 group">
-            <span class="material-symbols-outlined text-2xl">phone</span>
+        <a href="tel:+526181019601" class="bg-zinc-900 text-white rounded-full p-3.5 shadow-2xl hover:scale-105 transition-transform flex items-center gap-2.5 group">
+            <span class="material-symbols-outlined text-xl">phone</span>
             <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Ventas</span>
         </a>
     </div>
 </div>
 <!-- Footer -->
-<footer class="w-full py-12 px-8 bg-zinc-50 dark:bg-zinc-900 font-['Manrope'] text-sm">
+<footer class="w-full py-12 px-8 bg-zinc-50 dark:bg-zinc-900 font-['Manrope'] text-sm border-t border-zinc-200/70">
 <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
 <div class="space-y-4">
 <div class="font-headline">
@@ -363,56 +1022,80 @@
 <span class="text-primary font-bold text-xl tracking-[0.1em] ml-1" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
 </a>
 </div>
-<p class="text-zinc-500 max-w-xs" style="">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
+<p class="text-zinc-500 max-w-xs">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
+<div class="pt-1 flex items-center gap-3">
+    <img src="logoanca.png" alt="Socio ANCA" class="h-9 w-auto object-contain">
+    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Socia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
+</div>
 </div>
 <div>
-<h4 class="font-bold text-on-surface mb-4" style="">Enlaces Rápidos</h4>
+<h4 class="font-bold text-on-surface mb-4">Enlaces Rápidos</h4>
 <ul class="space-y-2">
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="catalogo.html" style="">Inventario</a></li>
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="#" style="">Ofertas Especiales</a></li>
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="#" style="">Financiamiento</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="catalogo.html">Inventario</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="ofertas.html">Ofertas Especiales</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="financiamiento.html">Financiamiento</a></li>
 </ul>
 </div>
 <div>
-<h4 class="font-bold text-on-surface mb-4" style="">Soporte</h4>
+<h4 class="font-bold text-on-surface mb-4">Soporte</h4>
 <ul class="space-y-2">
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" style="">Soporte WhatsApp</a></li>
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="privacidad.html" style="">Política de Privacidad</a></li>
-<li class="" style=""><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="terminos.html" style="">Términos de Servicio</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank">Soporte WhatsApp</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="privacidad.html">Política de Privacidad</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="terminos.html">Términos de Servicio</a></li>
 </ul>
 </div>
 <div>
-<h4 class="font-bold text-on-surface mb-4" style="">Ubicación</h4>
-<a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors block" style="">Laureano Roncal 207,<br>Zona Centro, 34000 Durango, Dgo.</a>
+<h4 class="font-bold text-on-surface mb-4">Ubicación</h4>
+<a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors block">Laureano Roncal 207,<br>Zona Centro, 34000 Durango, Dgo.</a>
 </div>
 </div>
-<div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center text-zinc-500" style="">
+<div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center text-zinc-500">
             © 2026 <span class="font-black text-zinc-900 dark:text-zinc-50">GCM</span> <span class="font-bold tracking-[0.1em]" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>. Todos los derechos reservados. Durango, México.
         </div>
 </footer>
 
-</body>
 <!-- Mobile Menu Overlay -->
 <div id="mobile-menu" class="fixed inset-0 bg-white/95 backdrop-blur-xl z-[60] flex flex-col pt-24 px-8 pb-8 transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden">
-    <button id="close-menu-btn" class="absolute top-6 right-6 material-symbols-outlined text-3xl text-zinc-800 focus:outline-none">close</button>
-    <div class="flex flex-col gap-6 text-2xl font-black font-headline tracking-tighter mt-8">
-        <a href="catalogo.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Inventario</a>
-        <a href="ofertas.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Ofertas Especiales</a>
-        <a href="financiamiento.html" class="text-orange-600 border-b border-zinc-100 pb-4">Financiamiento</a>
-        <a href="servicios.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Servicios</a>
-        <a href="testimonios.html" class="text-zinc-900 border-b border-zinc-100 pb-4">Nosotros</a>
+    <button id="close-menu-btn" type="button" aria-label="Cerrar menú" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-800 focus:outline-none">
+        <span class="material-symbols-outlined text-2xl">close</span>
+    </button>
+    <div class="flex flex-col gap-5 text-xl font-black font-headline tracking-tight mt-4">
+        <a href="index.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Inicio</a>
+        <a href="catalogo.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Inventario</a>
+        <a href="ofertas.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Ofertas Especiales</a>
+        <a href="financiamiento.html" class="text-orange-600 border-b border-zinc-100 pb-3.5">Financiamiento</a>
+        <a href="servicios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Servicios</a>
+        <a href="testimonios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Nosotros</a>
     </div>
-    <div class="mt-auto flex flex-col gap-4">
-        <a href="login.html" class="flex items-center gap-3 text-zinc-500 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-4 justify-center">
-            <span class="material-symbols-outlined text-sm">lock</span> Iniciar Sesión Admin
+    <div class="mt-auto flex flex-col gap-3">
+        <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="flex items-center gap-2 text-zinc-600 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-base text-primary">location_on</span> Ubicación en Durango
         </a>
-        <a href="https://wa.me/5216181019601" target="_blank" class="bg-primary text-white p-4 rounded-xl font-bold uppercase tracking-widest text-xs text-center">
+        <a href="login.html" class="flex items-center gap-2 text-zinc-500 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-sm">lock</span> Panel Admin
+        </a>
+        <a href="https://wa.me/5216181019601" target="_blank" class="bg-primary text-white p-4 rounded-xl font-bold uppercase tracking-widest text-xs text-center shadow-md">
             Agendar Prueba de Manejo
         </a>
     </div>
 </div>
+</body>
 
 <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyAYiRnS9eNTXI-SSZrAy3jgAFTSR0UGhCk",
+        authDomain: "gcm-web1.firebaseapp.com",
+        projectId: "gcm-web1",
+        storageBucket: "gcm-web1.firebasestorage.app",
+        messagingSenderId: "240640122521",
+        appId: "1:240640122521:web:b62bebed82cb6f9518a208",
+        measurementId: "G-LSSKB9XLRW"
+    };
+
+    if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         const menuBtn = document.getElementById('mobile-menu-btn');
         const closeBtn = document.getElementById('close-menu-btn');
@@ -421,6 +1104,11 @@
         if(menuBtn && closeBtn && mobileMenu) {
             menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
             closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+        }
+
+        if (window.GCMFinanceUI && typeof window.GCMFinanceUI.initFullCalculator === 'function') {
+            const db = window.firebase && firebase.apps.length ? firebase.firestore() : null;
+            window.GCMFinanceUI.initFullCalculator({ db });
         }
     });
 </script>
