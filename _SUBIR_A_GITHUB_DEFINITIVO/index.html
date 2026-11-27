@@ -1,0 +1,817 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>GCM Automotors | Seminuevos de Selección Precisa en Durango</title>
+<meta name="description" content="Con más de 10 años de experiencia, GCM Automotors es el lugar ideal para encontrar tu próximo vehículo en Durango. Te ofrecemos seguridad, transparencia y la mejor calidad en cada uno de nuestros autos.">
+<!-- Open Graph / Social Media Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="GCM Automotors | Seminuevos de Selección Precisa en Durango">
+<meta property="og:description" content="Con más de 10 años de experiencia, GCM Automotors es el lugar ideal para encontrar tu próximo vehículo en Durango.">
+<meta property="og:image" content="portada_gera.jpg">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Montserrat:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2" type="image/x-icon">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+  html { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in-out; }
+  html.loaded { visibility: visible; opacity: 1; }
+</style>
+<script>
+  window.addEventListener('load', () => document.documentElement.classList.add('loaded'));
+  setTimeout(() => document.documentElement.classList.add('loaded'), 2500);
+</script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error-container": "#ffdad6",
+              "surface-container-highest": "#e2e2e2",
+              "tertiary-fixed": "#e2e2e2",
+              "secondary-fixed-dim": "#c8c6c5",
+              "surface-container": "#eeeeee",
+              "on-error-container": "#93000a",
+              "on-secondary": "#ffffff",
+              "surface-dim": "#dadada",
+              "on-surface-variant": "#5b4039",
+              "on-secondary-fixed-variant": "#474746",
+              "secondary": "#5f5e5e",
+              "surface-container-high": "#e8e8e8",
+              "on-primary": "#ffffff",
+              "error": "#ba1a1a",
+              "surface-tint": "#b02f00",
+              "primary-fixed": "#ffdbd1",
+              "on-error": "#ffffff",
+              "on-secondary-container": "#636262",
+              "inverse-primary": "#ffb5a0",
+              "on-primary-fixed": "#3b0900",
+              "on-tertiary-fixed-variant": "#474747",
+              "primary": "#b02f00",
+              "surface-variant": "#e2e2e2",
+              "surface-container-lowest": "#ffffff",
+              "inverse-surface": "#2f3131",
+              "surface": "#f9f9f9",
+              "outline": "#907067",
+              "primary-fixed-dim": "#ffb5a0",
+              "on-background": "#1a1c1c",
+              "on-surface": "#1a1c1c",
+              "background": "#f9f9f9",
+              "on-tertiary": "#ffffff",
+              "on-tertiary-fixed": "#1b1b1b",
+              "primary-container": "#ff5722",
+              "inverse-on-surface": "#f1f1f1",
+              "outline-variant": "#e4beb4",
+              "tertiary": "#5e5e5e",
+              "secondary-container": "#e2dfde",
+              "on-primary-fixed-variant": "#862200",
+              "secondary-fixed": "#e5e2e1",
+              "on-secondary-fixed": "#1b1c1c",
+              "surface-container-low": "#f3f3f3",
+              "tertiary-container": "#919191",
+              "tertiary-fixed-dim": "#c6c6c6",
+              "on-tertiary-container": "#2a2a2a",
+              "on-primary-container": "#541200",
+              "surface-bright": "#f9f9f9"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Manrope"],
+              "label": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-effect {
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      }
+      .text-glow {
+        text-shadow: 0 0 28px rgba(255, 87, 34, 0.35);
+      }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      .animate-float {
+        animation: floatSlow 5s ease-in-out infinite;
+      }
+    </style>
+    <!-- Firebase Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <!-- Motor Financiero GCM para estimaciones en tarjetas -->
+    <script src="gcm-finance.js"></script>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
+
+<!-- Top Navigation Shell Unificado GCM -->
+<nav class="fixed top-0 w-full z-50 bg-white/85 backdrop-blur-xl border-b border-zinc-200/70 shadow-[0_10px_30px_rgba(26,28,28,0.04)]">
+<div class="flex justify-between items-center px-5 md:px-10 h-[68px] max-w-screen-2xl mx-auto">
+<div class="font-headline z-50">
+    <a href="index.html" class="flex flex-col items-start leading-none">
+        <div class="flex items-center">
+            <span class="text-primary font-black text-xl mr-0.5" style="color: rgb(255, 87, 34);">//</span>
+            <span class="text-zinc-900 font-black text-xl tracking-tighter">GCM</span>
+        </div>
+        <span class="text-primary font-bold text-[10px] tracking-[0.1em] mt-0 ml-0" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
+    </a>
+</div>
+<div class="hidden lg:flex gap-8 xl:gap-10 items-center text-sm font-semibold font-headline tracking-tight">
+    <a class="text-[#B02F00] font-bold border-b-2 border-[#FF5722] pb-1 transition-colors whitespace-nowrap" href="index.html">Inicio</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="catalogo.html">Inventario</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="ofertas.html">Ofertas Especiales</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="financiamiento.html">Financiamiento</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="servicios.html">Servicios</a>
+    <a class="text-zinc-600 hover:text-[#FF5722] transition-colors whitespace-nowrap" href="testimonios.html">Nosotros</a>
+</div>
+<div class="hidden lg:flex items-center gap-3 border-l border-zinc-200 pl-5">
+    <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Ubicación en Durango">
+        <span class="material-symbols-outlined text-[18px]">location_on</span>
+        <span>Ubicación</span>
+    </a>
+    <a href="login.html" class="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:text-[#FF5722] hover:bg-zinc-100/80 transition-all" title="Panel Admin">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+    </a>
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl text-xs font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 duration-200 transition-all shadow-md shadow-primary/20 whitespace-nowrap">
+        Prueba de Manejo
+    </a>
+</div>
+<!-- Mobile Actions -->
+<div class="flex lg:hidden items-center gap-2.5 z-50">
+    <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20agendar%20una%20prueba%20de%20manejo." target="_blank" class="bg-primary text-on-primary px-3.5 py-2 rounded-lg text-[11px] font-extrabold font-headline uppercase tracking-wider hover:bg-primary-container active:scale-95 transition-all">
+        Agendar
+    </a>
+    <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" class="w-10 h-10 rounded-xl bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-800 focus:outline-none transition-colors">
+        <span class="material-symbols-outlined text-2xl">menu</span>
+    </button>
+</div>
+</div>
+</nav>
+
+<!-- Mobile Menu Overlay -->
+<div id="mobile-menu" class="fixed inset-0 bg-white/95 backdrop-blur-xl z-[60] flex flex-col pt-24 px-8 pb-8 transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden">
+    <button id="close-menu-btn" type="button" aria-label="Cerrar menú" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-800 focus:outline-none">
+        <span class="material-symbols-outlined text-2xl">close</span>
+    </button>
+    <div class="flex flex-col gap-5 text-xl font-black font-headline tracking-tight mt-4">
+        <a href="index.html" class="text-orange-600 border-b border-zinc-100 pb-3.5">Inicio</a>
+        <a href="catalogo.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Inventario</a>
+        <a href="ofertas.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Ofertas Especiales</a>
+        <a href="financiamiento.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Financiamiento</a>
+        <a href="servicios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Servicios</a>
+        <a href="testimonios.html" class="text-zinc-900 border-b border-zinc-100 pb-3.5">Nosotros</a>
+    </div>
+    <div class="mt-auto flex flex-col gap-3">
+        <a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="flex items-center gap-2 text-zinc-600 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-base text-primary">location_on</span> Ubicación en Durango
+        </a>
+        <a href="login.html" class="flex items-center gap-2 text-zinc-500 font-bold uppercase tracking-widest text-xs border border-zinc-200 rounded-xl p-3.5 justify-center">
+            <span class="material-symbols-outlined text-sm">lock</span> Panel Admin
+        </a>
+        <a href="https://wa.me/5216181019601" target="_blank" class="bg-primary text-white p-4 rounded-xl font-bold uppercase tracking-widest text-xs text-center shadow-md">
+            Agendar Prueba de Manejo
+        </a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if(menuBtn && closeBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => mobileMenu.classList.remove('translate-x-full'));
+            closeBtn.addEventListener('click', () => mobileMenu.classList.add('translate-x-full'));
+        }
+    });
+</script>
+
+<!-- Hero Section: Clean, Architectural & Executive Design -->
+<header class="relative pt-28 pb-24 md:pt-36 md:pb-32 px-5 md:px-10 min-h-[88vh] flex flex-col justify-center overflow-hidden">
+<div class="absolute inset-0 -z-10 bg-zinc-950">
+    <!-- En celular: des-zoom moderado (76% de altura en vez de 100%) con difuminado suave abajo -->
+    <div class="relative w-full h-[76%] sm:h-full overflow-hidden">
+        <img class="w-full h-full object-cover opacity-95 object-[50%_58%] sm:object-center transition-transform duration-1000" data-alt="GCM Automotors Showroom" src="hero_showroom_gcm.jpg?v=2">
+        <!-- Difuminado inferior suave en celular hacia el fondo zinc-950 -->
+        <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-zinc-950 via-zinc-950/85 to-transparent sm:hidden"></div>
+    </div>
+    <!-- Directional editorial gradient: protects text legibility on the left while leaving the showroom & car crystal-clear on the right -->
+    <div class="absolute inset-0 bg-gradient-to-r from-zinc-950/75 sm:from-zinc-950/90 via-zinc-950/45 sm:via-zinc-950/55 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/25"></div>
+</div>
+
+<div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <!-- Left Column: Original GCM Logo + Mobile ANCA Badge (como ahorita en celular) + Clean Value Proposition + Search Bar -->
+    <div class="lg:col-span-7 xl:col-span-8 space-y-7 flex flex-col items-center md:items-start">
+        
+        <!-- Top Eyebrow + Original GCM Logo Lifted Independently (sin mover la descripción ni el buscador) -->
+        <div class="transform -translate-y-4 md:-translate-y-7 space-y-3.5 flex flex-col items-center md:items-start">
+            <!-- Subtle Minimalist Eyebrow -->
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-zinc-950/50 backdrop-blur-md border border-white/15 text-white/90 text-[10px] leading-none font-extrabold font-headline uppercase tracking-[0.16em] shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722] shrink-0"></span>
+                <span>Seminuevos Certificados · Durango, Dgo.</span>
+            </div>
+
+            <!-- Original GCM Logo (Strictly Preserved) -->
+            <h1 class="font-headline tracking-tighter leading-none flex flex-col items-center md:items-start text-center md:text-left drop-shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
+                <div class="flex items-baseline leading-none">
+                    <span class="text-primary font-semibold text-5xl md:text-[86px] leading-none inline-block transform -translate-y-[7px] md:-translate-y-[9px]" style="color: rgb(255, 87, 34); letter-spacing: -0.15em; margin-right: 5px;">//</span>
+                    <span class="text-white text-6xl md:text-8xl italic leading-none inline-block" style="font-family: 'Montserrat', sans-serif; font-weight: 660;">GCM</span>
+                </div>
+                <span class="text-white font-medium text-base md:text-[24px] leading-none tracking-[0.16em] -mt-1 md:-mt-2.5 ml-0 md:-ml-2" style="font-family: 'Montserrat', sans-serif;">Automotors Durango</span>
+            </h1>
+        </div>
+
+        <!-- Mobile-only ANCA Seal (Queda exactamente como ahorita en celular) -->
+        <div class="lg:hidden bg-zinc-950/65 backdrop-blur-xl border border-amber-400/35 rounded-2xl px-5 py-4 flex items-center gap-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+            <img src="logoanca.png" alt="Socio Oficial ANCA" class="h-16 sm:h-20 w-auto object-contain shrink-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
+            <div class="text-left space-y-1">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[9px] font-headline font-extrabold uppercase tracking-[0.16em]">
+                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    Respaldo Nacional
+                </span>
+                <div class="font-headline font-black text-sm sm:text-base text-white leading-tight">
+                    Agencia Socia Oficial ANCA
+                </div>
+                <p class="text-[11px] text-zinc-300 leading-snug max-w-[180px]">
+                    Certeza jurídica y compra 100% segura en Durango.
+                </p>
+            </div>
+        </div>
+
+        <!-- Clean, Uncluttered Value Statement -->
+        <p class="text-zinc-200 font-headline font-medium text-base sm:text-lg md:text-xl leading-relaxed max-w-xl text-center md:text-left">
+            Estrena con <span class="text-white font-extrabold">certeza legal, garantía mecánica</span> y financiamiento directo a tu medida.
+        </p>
+
+        <!-- Clean Search Bar Container (Full-width readable selectors on Desktop & Mobile) -->
+        <div class="w-full pt-1 max-w-3xl xl:max-w-4xl">
+            <div class="p-2.5 md:p-3 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.5)] grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch border border-white/70">
+                <!-- 1. Marca -->
+                <div class="md:col-span-3 relative bg-zinc-50/90 hover:bg-zinc-100/80 border border-zinc-200/80 rounded-xl px-3.5 py-2 transition-colors flex flex-col justify-center">
+                    <label for="search-brand" class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-zinc-500 tracking-wider mb-0.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-[#FF5722] text-[15px] shrink-0">directions_car</span>
+                        <span>Marca</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <select id="search-brand" style="background-image: none;" class="w-full appearance-none bg-transparent border-none focus:ring-0 font-headline font-extrabold p-0 pr-6 text-xs sm:text-[13px] text-zinc-900 cursor-pointer truncate">
+                            <option value="">Todas las marcas</option>
+                        </select>
+                        <span class="material-symbols-outlined text-zinc-400 text-lg absolute right-0 pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <!-- 2. Carrocería -->
+                <div class="md:col-span-3 relative bg-zinc-50/90 hover:bg-zinc-100/80 border border-zinc-200/80 rounded-xl px-3.5 py-2 transition-colors flex flex-col justify-center">
+                    <label for="search-type" class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-zinc-500 tracking-wider mb-0.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-[#FF5722] text-[15px] shrink-0">category</span>
+                        <span>Carrocería</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <select id="search-type" style="background-image: none;" class="w-full appearance-none bg-transparent border-none focus:ring-0 font-headline font-extrabold p-0 pr-6 text-xs sm:text-[13px] text-zinc-900 cursor-pointer truncate">
+                            <option value="">Todos los tipos</option>
+                        </select>
+                        <span class="material-symbols-outlined text-zinc-400 text-lg absolute right-0 pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <!-- 3. Año Modelo -->
+                <div class="md:col-span-3 relative bg-zinc-50/90 hover:bg-zinc-100/80 border border-zinc-200/80 rounded-xl px-3.5 py-2 transition-colors flex flex-col justify-center">
+                    <label for="search-year" class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-zinc-500 tracking-wider mb-0.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-[#FF5722] text-[15px] shrink-0">calendar_month</span>
+                        <span>Año Modelo</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <select id="search-year" style="background-image: none;" class="w-full appearance-none bg-transparent border-none focus:ring-0 font-headline font-extrabold p-0 pr-6 text-xs sm:text-[13px] text-zinc-900 cursor-pointer truncate">
+                            <option value="">Cualquier año</option>
+                        </select>
+                        <span class="material-symbols-outlined text-zinc-400 text-lg absolute right-0 pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <!-- 4. Botón Buscar Auto -->
+                <button id="search-btn" class="md:col-span-3 bg-gradient-to-r from-[#B02F00] to-[#FF5722] text-white px-5 py-3.5 md:py-3 rounded-xl hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 font-headline font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#FF5722]/30 cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">search</span>
+                    <span>Buscar Auto</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column (Desktop): Prominent Official ANCA Seal Showcase on the Right (como antes en escritorio) -->
+    <div class="hidden lg:flex lg:col-span-5 xl:col-span-4 justify-end">
+        <div class="w-full max-w-[320px] bg-zinc-950/60 backdrop-blur-xl border border-amber-400/30 rounded-3xl p-7 text-center text-white shadow-[0_25px_60px_rgba(0,0,0,0.55)] flex flex-col items-center space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] font-headline font-extrabold uppercase tracking-[0.18em]">
+                <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">verified</span>
+                Respaldo Nacional
+            </span>
+
+            <div class="py-2 px-4 flex items-center justify-center">
+                <img src="logoanca.png" alt="Socio Oficial ANCA" class="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]">
+            </div>
+
+            <div class="space-y-1.5 border-t border-white/10 pt-3.5">
+                <h2 class="font-headline font-black text-base tracking-tight text-white">
+                    Agencia Socia Oficial ANCA
+                </h2>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                    Certeza jurídica, revisión documental y tranquilidad total en cada operación.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</header>
+
+<!-- Compact Single-Row Trust & Banking Ribbon (Zero-Scroll Clutter Before Cars) -->
+<section class="relative z-20 -mt-8 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto bg-white rounded-2xl px-4 py-3.5 md:px-7 md:py-4 shadow-[0_14px_35px_rgba(0,0,0,0.08)] border border-zinc-200/90 flex flex-col lg:flex-row items-center justify-between gap-3.5">
+        <!-- 3 Compact Value Pills (1 line on mobile/desktop) -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-headline font-extrabold text-zinc-800">
+            <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[#FF5722] text-[18px]">verified_user</span>
+                Garantía Legal y Mecánica
+            </span>
+            <span class="text-zinc-300 hidden sm:inline">•</span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[#FF5722] text-[18px]">published_with_changes</span>
+                Tomamos tu Auto a Cuenta
+            </span>
+            <span class="text-zinc-300 hidden sm:inline">•</span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[#FF5722] text-[18px]">bolt</span>
+                3 MSI con 75% de Enganche
+            </span>
+        </div>
+
+        <!-- Compact Bank Logos Strip -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-zinc-100 w-full lg:w-auto">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mr-1">Convenios:</span>
+            <a href="financiamiento.html#convenios-financieros" class="h-8 px-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-[#FF5722]/40 transition-all flex items-center justify-center" title="BBVA">
+                <img src="bbva.png" alt="BBVA" class="h-3.5 w-auto object-contain">
+            </a>
+            <a href="financiamiento.html#convenios-financieros" class="h-8 px-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-[#FF5722]/40 transition-all flex items-center justify-center" title="Scotiabank">
+                <img src="scotiabank.png" alt="Scotiabank" class="h-3.5 w-auto object-contain">
+            </a>
+            <a href="financiamiento.html#convenios-financieros" class="h-8 px-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-[#FF5722]/40 transition-all flex items-center justify-center" title="CrediGO">
+                <img src="creditogo.png" alt="CrediGO" class="h-3.5 w-auto object-contain">
+            </a>
+            <a href="financiamiento.html#convenios-financieros" class="h-8 px-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 hover:border-[#FF5722]/40 transition-all flex items-center justify-center gap-2" title="Caja Hipódromo · Auto Hipódromo">
+                <img src="caja-hipodromo.png" alt="Caja Hipódromo" class="h-5 w-auto object-contain">
+                <span class="w-px h-4 bg-zinc-200"></span>
+                <img src="auto-hipodromo.png" alt="Auto Hipódromo" class="h-4 w-auto object-contain">
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Inventory Section -->
+<section class="pt-10 pb-20 md:pt-14 md:pb-24 px-5 md:px-8 bg-surface">
+<div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
+        <div>
+            <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FF5722] block mb-2">Catálogo Certificado</span>
+            <h2 class="text-3xl md:text-4xl font-black font-headline tracking-tight text-zinc-900">Selección Destacada</h2>
+        </div>
+        <a class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 text-white hover:bg-[#FF5722] font-headline font-bold text-xs uppercase tracking-wider transition-all shadow-sm" href="catalogo.html">
+            <span>Ver Todo el Inventario</span>
+            <span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="featured-grid">
+        <!-- Skeleton Loader while Firebase loads -->
+        <div class="bg-white rounded-2xl p-4 border border-zinc-100 shadow-sm animate-pulse">
+            <div class="aspect-[16/10] bg-zinc-200 rounded-xl mb-4"></div>
+            <div class="h-5 bg-zinc-200 rounded w-2/3 mb-2"></div>
+            <div class="h-4 bg-zinc-100 rounded w-1/3"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-zinc-100 shadow-sm animate-pulse hidden md:block">
+            <div class="aspect-[16/10] bg-zinc-200 rounded-xl mb-4"></div>
+            <div class="h-5 bg-zinc-200 rounded w-2/3 mb-2"></div>
+            <div class="h-4 bg-zinc-100 rounded w-1/3"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-zinc-100 shadow-sm animate-pulse hidden lg:block">
+            <div class="aspect-[16/10] bg-zinc-200 rounded-xl mb-4"></div>
+            <div class="h-5 bg-zinc-200 rounded w-2/3 mb-2"></div>
+            <div class="h-4 bg-zinc-100 rounded w-1/3"></div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Interactive Financing Banner Section -->
+<section class="py-6 px-5 md:px-8 bg-surface">
+    <div class="max-w-7xl mx-auto">
+        <div class="relative rounded-3xl overflow-hidden bg-zinc-950 text-white p-8 md:p-12 lg:p-14 shadow-2xl border border-zinc-800">
+            <!-- Decorative Glow -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-[#FF5722]/20 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 text-[#FF5722] text-[11px] font-extrabold uppercase tracking-widest">
+                        <span class="material-symbols-outlined text-sm">bolt</span>
+                        Nuevo Cotizador Automotriz GCM
+                    </div>
+                    <h2 class="text-2xl md:text-4xl font-black font-headline tracking-tight leading-tight">
+                        ¿Quieres saber exactamente cuánto pagarías al mes?
+                    </h2>
+                    <p class="text-zinc-300 text-sm md:text-base max-w-2xl leading-relaxed">
+                        Compara planes entre <strong class="text-white">BBVA (14.99%)</strong> y <strong class="text-white">Scotiabank (13.99%)</strong> en nuestro simulador interactivo, o pregunta por nuestras opciones de crédito con <strong class="text-white">CrediGO</strong> y <strong class="text-white">Caja Hipódromo (Auto Hipódromo)</strong>. Ajusta tu enganche desde el 20% y consulta tu tabla de amortización al instante.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-end">
+                    <a href="financiamiento.html" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#B02F00] to-[#FF5722] text-white font-headline font-extrabold text-xs uppercase tracking-wider text-center hover:brightness-110 transition-all shadow-lg shadow-[#FF5722]/25 flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-lg">calculate</span>
+                        <span>Ir al Simulador Completo</span>
+                    </a>
+                    <a href="https://wa.me/5216181019601?text=Hola,%20me%20gustar%C3%ADa%20recibir%20asesor%C3%ADa%20sobre%20financiamiento%20automotriz." target="_blank" class="w-full py-3.5 px-6 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-headline font-bold text-xs uppercase tracking-wider text-center transition-all flex items-center justify-center gap-2">
+                        <span>Solicitar Pre-Aprobación</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials / GCM Experience -->
+<section class="py-20 md:py-24 px-5 md:px-8 bg-surface-container-low mt-12">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+    <div class="lg:col-span-5 relative">
+        <div class="aspect-[4/4] max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+            <img class="w-full h-full object-cover" src="oswaldo.jpeg" alt="Oswaldo G. Testimonial"/>
+        </div>
+        <div class="relative md:absolute -mt-14 md:mt-0 mx-4 md:mx-0 w-[calc(100%-2rem)] md:w-full md:max-w-xs md:-bottom-6 md:-right-6 bg-white p-6 rounded-2xl shadow-xl border border-zinc-100 z-10">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex text-[#FF5722]">
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+                    <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">star</span>
+                </div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">Compra Verificada</span>
+            </div>
+            <p class="font-medium text-zinc-700 text-xs md:text-sm italic mb-3 leading-relaxed">"Excelentes vehículos y trato profesional por parte del personal. ¡100% recomendado!"</p>
+            <div class="font-headline font-extrabold text-xs text-zinc-900 tracking-tight">— Oswaldo G., Durango, Dgo.</div>
+        </div>
+    </div>
+    <div class="lg:col-span-7 space-y-8">
+        <div>
+            <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FF5722] block mb-2">Nuestra Trayectoria</span>
+            <h2 class="text-3xl md:text-5xl font-black font-headline tracking-tight text-zinc-900 mb-4 leading-tight">Confianza en cada kilómetro</h2>
+            <p class="text-zinc-600 text-base md:text-lg leading-relaxed">
+                Con más de 10 años de experiencia, <strong class="text-zinc-900">GCM Automotors</strong> es el referente en Durango para adquirir tu próximo seminuevo. Combinamos trato humano, transparencia legal y unidades minuciosamente seleccionadas.
+            </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/70 shadow-sm">
+                <div class="text-3xl font-black text-[#B02F00] font-headline mb-1">100+</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Vehículos Entregados</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/70 shadow-sm">
+                <div class="text-3xl font-black text-[#B02F00] font-headline mb-1">4.9/5</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Calificación Clientes</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/70 shadow-sm">
+                <div class="text-3xl font-black text-[#B02F00] font-headline mb-1">100%</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Inventario Certificado</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-zinc-200/70 shadow-sm">
+                <div class="text-3xl font-black text-[#B02F00] font-headline mb-1">+10</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Años en Durango</div>
+            </div>
+        </div>
+        <div class="pt-2">
+            <a href="testimonios.html" class="inline-flex items-center gap-2 text-xs font-extrabold font-headline uppercase tracking-wider text-[#B02F00] hover:text-[#FF5722] transition-colors">
+                <span>Conoce más reseñas de nuestros clientes</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</div>
+</div>
+</section>
+
+<!-- Location Section -->
+<section class="py-20 md:py-24 px-5 md:px-8 bg-surface">
+<div class="max-w-7xl mx-auto">
+<div class="bg-white rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[480px] shadow-xl border border-zinc-200/80">
+<div class="lg:col-span-5 p-8 md:p-12 flex flex-col justify-center">
+    <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FF5722] block mb-2">Sucursal Durango</span>
+    <h2 class="text-3xl md:text-4xl font-black font-headline tracking-tight text-zinc-900 mb-4">Visítanos Hoy</h2>
+    <p class="text-zinc-600 text-sm md:text-base mb-8 leading-relaxed">Ven a conocer nuestro inventario en vivo en la Zona Centro. Agenda tu prueba de manejo o solicita el avalúo de tu auto sin compromiso.</p>
+    <div class="space-y-5">
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-xl">location_on</span>
+            </div>
+            <div>
+                <p class="font-headline font-bold text-zinc-900 text-sm">Laureano Roncal 207</p>
+                <p class="text-xs text-zinc-500">Zona Centro, Durango, DGO, CP 34000</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-xl">schedule</span>
+            </div>
+            <div>
+                <p class="font-headline font-bold text-zinc-900 text-sm">Lunes a Sábado</p>
+                <p class="text-xs text-zinc-500">10:30 AM — 7:00 PM</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-xl">call</span>
+            </div>
+            <div>
+                <p class="font-headline font-bold text-zinc-900 text-sm">Atención Directa</p>
+                <p class="text-xs text-zinc-500">(618) 101 9601 · WhatsApp y Llamadas</p>
+            </div>
+        </div>
+    </div>
+    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="window.open('https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8', '_blank')" class="w-full bg-zinc-900 text-white py-3.5 px-4 rounded-xl font-headline font-bold text-xs uppercase tracking-wider hover:bg-zinc-800 transition-all flex items-center justify-center gap-2">
+            <span>Cómo Llegar</span>
+            <span class="material-symbols-outlined text-base">open_in_new</span>
+        </button>
+        <a href="https://wa.me/5216181019601?text=Hola,%20quiero%20visitar%20la%20sucursal%20de%20GCM%20Automotors." target="_blank" class="w-full bg-[#25D366] text-white py-3.5 px-4 rounded-xl font-headline font-bold text-xs uppercase tracking-wider hover:brightness-105 transition-all flex items-center justify-center gap-2">
+            <span>Enviar WhatsApp</span>
+        </a>
+    </div>
+</div>
+<div class="lg:col-span-7 relative min-h-[360px]">
+    <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d9182.69534563!2d-104.658046!3d24.027772!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x869bb7a257b59fe9%3A0xdce2a2c6176710d9!2sGCM%20Automotors%20Durango!5e0!3m2!1ses-419!2smx!4v1713482635921!5m2!1ses-419!2smx" 
+        class="w-full h-full border-0" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Social Media Section -->
+<section class="py-12 bg-zinc-50 border-t border-zinc-100">
+    <div class="max-w-7xl mx-auto px-8 flex flex-col items-center">
+        <h2 class="text-xs font-black tracking-[0.4em] text-zinc-400 uppercase mb-6 font-headline text-center">Síguenos en nuestras redes</h2>
+        <div class="flex flex-col sm:flex-row gap-4 sm:gap-8">
+            <!-- Facebook Button -->
+            <a href="https://www.facebook.com/GCMautomotorsdurango/" target="_blank" class="flex items-center gap-4 px-7 py-4 rounded-2xl bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group border border-zinc-200/80">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" style="fill: #1877F2;"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                <span class="font-headline font-bold text-base text-zinc-800 tracking-tight">GCMautomotorsdurango</span>
+            </a>
+            <!-- Instagram Button -->
+            <a href="https://www.instagram.com/gcmautomotorsdurango/" target="_blank" class="flex items-center gap-4 px-7 py-4 rounded-2xl bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group border border-zinc-200/80">
+                <svg class="w-8 h-8" viewBox="0 0 24 24">
+                    <defs>
+                        <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#f09433;stop-opacity:1" />
+                            <stop offset="25%" style="stop-color:#e6683c;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#dc2743;stop-opacity:1" />
+                            <stop offset="75%" style="stop-color:#cc2366;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#bc1888;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#ig-grad)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span class="font-headline font-bold text-base text-zinc-800 tracking-tight">gcmautomotorsdurango</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Side Navigation / Concierge Floating -->
+<div class="fixed right-4 bottom-8 flex flex-col gap-3 z-50">
+    <div class="flex flex-col gap-3 items-end">
+        <!-- WhatsApp Trigger -->
+        <a href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" class="bg-[#25D366] text-white rounded-full p-3.5 shadow-2xl hover:scale-105 transition-transform flex items-center gap-2.5 group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Soporte WhatsApp</span>
+        </a>
+        <!-- Call Trigger -->
+        <a href="tel:+526181019601" class="bg-zinc-900 text-white rounded-full p-3.5 shadow-2xl hover:scale-105 transition-transform flex items-center gap-2.5 group">
+            <span class="material-symbols-outlined text-xl">phone</span>
+            <span class="hidden md:block font-headline font-bold text-[10px] uppercase tracking-[0.2em] pr-2">Ventas</span>
+        </a>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="w-full py-12 px-8 bg-zinc-50 dark:bg-zinc-900 font-['Manrope'] text-sm border-t border-zinc-200/70">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
+<div class="space-y-4">
+<div class="font-headline">
+<a href="index.html" class="flex items-center leading-none">
+<span class="text-primary font-black text-xl mr-1" style="color: rgb(255, 87, 34);">//</span>
+<span class="text-zinc-900 dark:text-zinc-50 font-black text-xl tracking-tighter">GCM</span>
+<span class="text-primary font-bold text-xl tracking-[0.1em] ml-1" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>
+</a>
+</div>
+<p class="text-zinc-500 max-w-xs">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
+<div class="pt-1 flex items-center gap-3">
+    <img src="logoanca.png" alt="Socio ANCA" class="h-9 w-auto object-contain">
+    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Socia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-4">Enlaces Rápidos</h4>
+<ul class="space-y-2">
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="catalogo.html">Inventario</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="ofertas.html">Ofertas Especiales</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="financiamiento.html">Financiamiento</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-4">Soporte</h4>
+<ul class="space-y-2">
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="https://wa.me/5216181019601?text=Hola,%20me%20interes%C3%B3%20un%20veh%C3%ADculo,%20%C2%BFme%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank">Soporte WhatsApp</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="privacidad.html">Política de Privacidad</a></li>
+<li><a class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors" href="terminos.html">Términos de Servicio</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-on-surface mb-4">Ubicación</h4>
+<a href="https://maps.app.goo.gl/kEG2zKvd6Xbmj5Ex8" target="_blank" class="text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition-colors block">Laureano Roncal 207,<br>Zona Centro, 34000 Durango, Dgo.</a>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 text-center text-zinc-500">
+            © 2026 <span class="font-black text-zinc-900 dark:text-zinc-50">GCM</span> <span class="font-bold tracking-[0.1em]" style="color: rgb(255, 87, 34);">AUTOMOTORS</span>. Todos los derechos reservados. Durango, México.
+        </div>
+</footer>
+
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYiRnS9eNTXI-SSZrAy3jgAFTSR0UGhCk",
+      authDomain: "gcm-web1.firebaseapp.com",
+      projectId: "gcm-web1",
+      storageBucket: "gcm-web1.firebasestorage.app",
+      messagingSenderId: "240640122521",
+      appId: "1:240640122521:web:b62bebed82cb6f9518a208",
+      measurementId: "G-LSSKB9XLRW"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const brandSelect = document.getElementById('search-brand');
+    const typeSelect = document.getElementById('search-type');
+    const yearSelect = document.getElementById('search-year');
+    const searchBtn = document.getElementById('search-btn');
+    const featuredGrid = document.getElementById('featured-grid');
+
+    function formatKm(val) {
+        if (val === undefined || val === null || val === '' || val === 'N/A') return null;
+        const num = Number(String(val).replace(/[^0-9.]/g, ''));
+        if (!isNaN(num) && num > 0) return num.toLocaleString('es-MX') + ' km';
+        return String(val);
+    }
+
+    function getEstimatedMonthly(car) {
+        const price = Number(car.price) || 0;
+        if (price <= 0) return null;
+        if (window.GCMFinance && typeof window.GCMFinance.calculateFinancing === 'function') {
+            try {
+                const sim = window.GCMFinance.calculateFinancing({
+                    vehiclePrice: price,
+                    bankId: 'scotiabank',
+                    downPaymentPercent: 30,
+                    termMonths: 48,
+                    brand: car.brand || '',
+                    year: Number(car.year) || 2022,
+                    includeWarranty: false
+                });
+                if (sim && sim.firstMonthlyPayment) {
+                    return '$' + Math.round(sim.firstMonthlyPayment).toLocaleString('es-MX') + '/mes*';
+                }
+            } catch (e) {}
+        }
+        return null;
+    }
+
+    async function loadData() {
+        try {
+            const snapshot = await db.collection("inventory").where("isActive", "==", true).get();
+            let inventory = [];
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                data.id = doc.id;
+                inventory.push(data);
+            });
+
+            const brands = [...new Set(inventory.map(c => c.brand).filter(Boolean))].sort();
+            brands.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b;
+                opt.textContent = b;
+                brandSelect.appendChild(opt);
+            });
+
+            const types = [...new Set(inventory.map(c => c.type).filter(Boolean))].sort();
+            types.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                typeSelect.appendChild(opt);
+            });
+
+            const years = [...new Set(inventory.map(c => c.year).filter(Boolean))].sort((a, b) => b - a);
+            years.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            });
+
+            if (featuredGrid) {
+                let featuredCars = inventory.filter(c => c.isOffer || c.oldPrice > 0);
+                if (featuredCars.length < 3) {
+                    const moreCars = inventory.filter(c => !c.isOffer && !c.oldPrice).slice(0, 3 - featuredCars.length);
+                    featuredCars = [...featuredCars, ...moreCars];
+                } else {
+                    featuredCars = featuredCars.slice(0, 3);
+                }
+
+                featuredGrid.innerHTML = featuredCars.map(car => {
+                    const kmText = formatKm(car.km ?? car.mileage);
+                    const transText = (car.transmission && car.transmission !== 'N/A') ? car.transmission : null;
+                    const monthlyEst = getEstimatedMonthly(car);
+                    const imgSrc = (car.images && car.images[0]) ? car.images[0] : (car.imageMain || '');
+
+                    return `
+                    <article class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-zinc-200/80 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col" onclick="window.location.href='detalle.html?id=${car.id}'">
+                        <div class="relative overflow-hidden bg-zinc-100 aspect-[16/10]">
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" src="${imgSrc}" alt="${car.brand || ''} ${car.model || ''}" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x500?text=GCM+Automotors';">
+                            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <div class="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
+                                ${car.oldPrice ? `<span class="bg-[#FF5722] text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest shadow-md">Precio Especial</span>` : ''}
+                            </div>
+                            ${car.year ? `<span class="absolute top-3.5 right-3.5 bg-zinc-950/80 backdrop-blur-md text-white px-3 py-1 rounded-lg text-xs font-headline font-extrabold">${car.year}</span>` : ''}
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#FF5722] mb-1">${car.brand || 'Seminuevo'} ${car.type ? '· ' + car.type : ''}</div>
+                                <h3 class="text-xl font-black font-headline tracking-tight text-zinc-900 group-hover:text-[#B02F00] transition-colors line-clamp-1">${car.brand || ''} ${car.model || ''}</h3>
+                                <div class="flex flex-wrap gap-3 text-zinc-500 text-xs font-semibold mt-3">
+                                    ${kmText ? `<span class="inline-flex items-center gap-1 bg-zinc-100 px-2.5 py-1 rounded-md"><span class="material-symbols-outlined text-[15px] text-zinc-400">speed</span> ${kmText}</span>` : ''}
+                                    ${transText ? `<span class="inline-flex items-center gap-1 bg-zinc-100 px-2.5 py-1 rounded-md"><span class="material-symbols-outlined text-[15px] text-zinc-400">settings</span> ${transText}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="pt-4 border-t border-zinc-100 flex items-end justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Precio de Contado</span>
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-xl font-black font-headline text-zinc-900">$${(Number(car.price) || 0).toLocaleString('es-MX')} <span class="text-xs font-bold text-zinc-500">MXN</span></span>
+                                        ${car.oldPrice ? `<span class="text-xs font-bold text-zinc-400 line-through">$${Number(car.oldPrice).toLocaleString('es-MX')}</span>` : ''}
+                                    </div>
+                                </div>
+                                ${monthlyEst ? `
+                                <div class="text-right">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Est. desde</span>
+                                    <span class="text-xs font-extrabold text-[#B02F00] bg-orange-50 px-2.5 py-1 rounded-lg inline-block mt-0.5">${monthlyEst}</span>
+                                </div>
+                                ` : `
+                                <span class="w-9 h-9 rounded-xl bg-zinc-100 group-hover:bg-[#FF5722] group-hover:text-white text-zinc-700 flex items-center justify-center transition-colors">
+                                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                                </span>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                    `;
+                }).join('');
+            }
+
+        } catch (error) {
+            console.error("Error cargando inventario en inicio:", error);
+        }
+    }
+
+    loadData();
+
+    searchBtn.addEventListener('click', () => {
+        const params = new URLSearchParams();
+        if (brandSelect.value) params.set('brand', brandSelect.value);
+        if (typeSelect.value) params.set('type', typeSelect.value);
+        if (yearSelect.value) params.set('year', yearSelect.value);
+        
+        const queryString = params.toString();
+        window.location.href = 'catalogo.html' + (queryString ? '?' + queryString : '');
+    });
+</script>
+</body></html>

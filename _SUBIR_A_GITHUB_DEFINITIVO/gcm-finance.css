@@ -1,0 +1,272 @@
+/**
+ * GCM AUTOMOTORS — Estilos del Sistema de Cotización Automotriz (Compacto y Completo)
+ * Archivo: gcm-finance.css
+ * Paleta oficial: Naranja #FF5722 / #B02F00 | Negro oscuro #18181B | Blanco #FFFFFF | Grises suaves
+ * Tipografías: Plus Jakarta Sans (Títulos y cifras clave) | Manrope (Cuerpo y etiquetas)
+ */
+
+:root {
+  --gcm-orange: #FF5722;
+  --gcm-orange-dark: #B02F00;
+  --gcm-orange-soft: #FFDBD1;
+  --gcm-dark: #18181B;
+  --gcm-surface: #F9F9F9;
+  --gcm-card: #FFFFFF;
+  --gcm-border: #E4E4E7;
+  --gcm-muted: #5F5E5E;
+}
+
+/* Números tabulares para evitar brincos al mover sliders */
+.gcm-tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contenedor principal del cotizador compacto en detalle.html */
+.gcm-compact-widget {
+  background: linear-gradient(145deg, #ffffff 0%, #f7f7f8 100%);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 24px 60px -15px rgba(24, 24, 27, 0.07);
+}
+
+/* Tarjetas de selección de banco */
+.gcm-bank-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.15rem;
+  border-radius: 0.875rem;
+  border: 2px solid #E4E4E7;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+  user-select: none;
+}
+
+.gcm-bank-card:hover {
+  border-color: rgba(255, 87, 34, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 25px -8px rgba(24, 24, 27, 0.08);
+}
+
+.gcm-bank-card.active {
+  border-color: var(--gcm-orange);
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.05) 0%, rgba(255, 255, 255, 1) 100%);
+  box-shadow: 0 12px 28px -8px rgba(255, 87, 34, 0.22);
+}
+
+.gcm-bank-card .gcm-bank-check {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid #D4D4D8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.gcm-bank-card.active .gcm-bank-check {
+  border-color: var(--gcm-orange);
+  background-color: var(--gcm-orange);
+  color: #FFFFFF;
+}
+
+/* Botones de plazo (12, 24, 36, 48, 60 meses) */
+.gcm-term-pill {
+  padding: 0.65rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid #E4E4E7;
+  background-color: #FFFFFF;
+  color: #27272A;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.gcm-term-pill:hover {
+  border-color: rgba(255, 87, 34, 0.5);
+  background-color: #FFF8F6;
+}
+
+.gcm-term-pill.active {
+  background-color: var(--gcm-dark);
+  border-color: var(--gcm-dark);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(24, 24, 27, 0.35);
+}
+
+/* Botones rápidos de porcentaje de enganche */
+.gcm-pct-chip {
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid #E4E4E7;
+  background-color: #FFFFFF;
+  color: #52525B;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gcm-pct-chip:hover {
+  border-color: var(--gcm-orange);
+  color: var(--gcm-orange-dark);
+}
+
+.gcm-pct-chip.active {
+  background-color: var(--gcm-orange);
+  border-color: var(--gcm-orange);
+  color: #FFFFFF;
+}
+
+/* Slider personalizado */
+.gcm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #E4E4E7;
+  outline: none;
+  cursor: pointer;
+}
+
+.gcm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gcm-orange);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(255, 87, 34, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gcm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 4px 14px rgba(255, 87, 34, 0.6);
+}
+
+.gcm-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gcm-orange);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(255, 87, 34, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Panel oscuro de resultado principal */
+.gcm-result-hero {
+  background: linear-gradient(145deg, #18181B 0%, #232329 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.gcm-result-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255, 87, 34, 0.22) 0%, rgba(255, 87, 34, 0) 70%);
+  pointer-events: none;
+}
+
+/* Tabla de amortización */
+.gcm-amort-table-wrap {
+  max-height: 540px;
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #D4D4D8 transparent;
+}
+
+.gcm-amort-table-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.gcm-amort-table-wrap::-webkit-scrollbar-thumb {
+  background-color: #D4D4D8;
+  border-radius: 9999px;
+}
+
+.gcm-amort-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.gcm-amort-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #18181B;
+  color: #F4F4F5;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.85rem 0.9rem;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--gcm-orange);
+}
+
+.gcm-amort-table tbody td {
+  padding: 0.75rem 0.9rem;
+  font-size: 0.82rem;
+  border-bottom: 1px solid #F1F1F3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gcm-amort-table tbody tr:hover {
+  background-color: #FAFAFA;
+}
+
+/* Filas donde se incorpora renovación anual del seguro (meses 13, 25, 37, 49) */
+.gcm-amort-table tbody tr.gcm-renewal-row {
+  background-color: #FFF7F4;
+}
+
+.gcm-amort-table tbody tr.gcm-renewal-row td {
+  border-top: 1px solid rgba(255, 87, 34, 0.25);
+  border-bottom: 1px solid rgba(255, 87, 34, 0.25);
+}
+
+/* Última fila (liquidación Saldo $0.00) */
+.gcm-amort-table tbody tr.gcm-final-row {
+  background-color: #F0FDF4;
+  font-weight: 700;
+}
+
+/* Animación suave para secciones condicionales (ej. garantía Scotiabank) */
+.gcm-warranty-box {
+  transition: all 0.25s ease;
+}
+
+@media (max-width: 640px) {
+  .gcm-term-pill {
+    padding: 0.55rem 0.35rem;
+    font-size: 0.78rem;
+  }
+  .gcm-amort-table thead th,
+  .gcm-amort-table tbody td {
+    padding: 0.65rem 0.65rem;
+    font-size: 0.75rem;
+  }
+}
