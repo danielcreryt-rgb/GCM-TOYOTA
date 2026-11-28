@@ -160,6 +160,10 @@ async function loadInventory() {
                 ? `<br><span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mt-2 inline-block">🔥 Oferta</span>`
                 : '';
 
+            const cashOnlyBadge = data.cashOnly === true
+                ? `<br><span class="bg-zinc-900 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mt-1.5 inline-block">Solo Contado</span>`
+                : '';
+
             tr.innerHTML = `
                 <td class="p-4 pl-6">
                     <div class="flex items-center gap-4">
@@ -183,6 +187,7 @@ async function loadInventory() {
                 <td class="p-4 text-center">
                     ${statusBadge}
                     ${offerBadge}
+                    ${cashOnlyBadge}
                 </td>
                 <td class="p-4 pr-6 text-right space-x-2">
                     <button onclick="editVehicle('${data.id}')" class="text-zinc-400 hover:text-orange-600 transition-colors" title="Editar">
@@ -274,6 +279,7 @@ vehicleForm.addEventListener('submit', async (e) => {
             description: document.getElementById('description').value,
             isActive: document.getElementById('is-active').checked,
             isOffer: document.getElementById('is-offer').checked,
+            cashOnly: document.getElementById('is-cash-only') ? document.getElementById('is-cash-only').checked : false,
             imageMain: finalImageUrls[0],
             images: finalImageUrls,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
@@ -340,6 +346,12 @@ window.editVehicle = (id) => {
     const isOfferCheck = document.getElementById('is-offer');
     isOfferCheck.checked = vehicle.isOffer === true || (vehicle.isOffer === undefined && vehicle.oldPrice > 0);
     isOfferCheck.dispatchEvent(new Event('change'));
+
+    const isCashOnlyCheck = document.getElementById('is-cash-only');
+    if (isCashOnlyCheck) {
+        isCashOnlyCheck.checked = vehicle.cashOnly === true;
+        isCashOnlyCheck.dispatchEvent(new Event('change'));
+    }
 
     if (imageFileInput) imageFileInput.value = '';
     

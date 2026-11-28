@@ -252,26 +252,37 @@
                     
                     <!-- Section E: Status / Visibility -->
                     <section class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div>
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="pr-2">
                                 <h3 class="text-sm font-bold text-zinc-900">Visibilidad en la Web</h3>
                                 <p class="text-xs text-zinc-500">Apágalo si el auto fue apartado o vendido para ocultarlo sin borrarlo.</p>
                             </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
+                            <label class="inline-flex items-center cursor-pointer shrink-0">
                                 <input type="checkbox" id="is-active" class="sr-only peer" checked>
-                                <div class="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
-                                <span class="ml-3 text-sm font-bold text-zinc-700" id="status-label">Público</span>
+                                <div class="relative w-11 h-6 shrink-0 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
+                                <span class="ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]" id="status-label">Público</span>
                             </label>
                         </div>
-                        <div class="flex items-center justify-between pt-4 border-t border-zinc-200">
-                            <div>
+                        <div class="flex items-center justify-between gap-4 pt-4 border-t border-zinc-200">
+                            <div class="pr-2">
                                 <h3 class="text-sm font-bold text-zinc-900">Oferta Especial</h3>
                                 <p class="text-xs text-zinc-500">Mostrar también en la sección de Ofertas Especiales.</p>
                             </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
+                            <label class="inline-flex items-center cursor-pointer shrink-0">
                                 <input type="checkbox" id="is-offer" class="sr-only peer">
-                                <div class="w-11 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
-                                <span class="ml-3 text-sm font-bold text-zinc-700" id="offer-label">No</span>
+                                <div class="relative w-11 h-6 shrink-0 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+                                <span class="ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]" id="offer-label">No</span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 pt-4 border-t border-zinc-200">
+                            <div class="pr-2">
+                                <h3 class="text-sm font-bold text-zinc-900">Solo de Contado</h3>
+                                <p class="text-xs text-zinc-500">Quita el financiamiento en este auto y muestra que aplica solo de contado.</p>
+                            </div>
+                            <label class="inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="is-cash-only" class="sr-only peer">
+                                <div class="relative w-11 h-6 shrink-0 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-zinc-900"></div>
+                                <span class="ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]" id="cash-only-label">No</span>
                             </label>
                         </div>
                     </section>
@@ -311,16 +322,23 @@
         const isActiveCheckbox = document.getElementById('is-active');
         const statusLabel = document.getElementById('status-label');
         isActiveCheckbox.addEventListener('change', (e) => {
-            statusLabel.textContent = e.target.checked ? 'Público' : 'Oculto (Vendido)';
-            statusLabel.className = e.target.checked ? 'ml-3 text-sm font-bold text-green-600' : 'ml-3 text-sm font-bold text-red-500';
+            statusLabel.textContent = e.target.checked ? 'Público' : 'Oculto';
+            statusLabel.className = e.target.checked ? 'ml-3 text-sm font-bold text-green-600 whitespace-nowrap min-w-[64px]' : 'ml-3 text-sm font-bold text-red-500 whitespace-nowrap min-w-[64px]';
         });
 
 
         const isOfferCheckbox = document.getElementById('is-offer');
         const offerLabel = document.getElementById('offer-label');
         isOfferCheckbox.addEventListener('change', (e) => {
-            offerLabel.textContent = e.target.checked ? 'Sí (En Oferta)' : 'No';
-            offerLabel.className = e.target.checked ? 'ml-3 text-sm font-bold text-orange-600' : 'ml-3 text-sm font-bold text-zinc-700';
+            offerLabel.textContent = e.target.checked ? 'Sí' : 'No';
+            offerLabel.className = e.target.checked ? 'ml-3 text-sm font-bold text-orange-600 whitespace-nowrap min-w-[64px]' : 'ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]';
+        });
+
+        const isCashOnlyCheckbox = document.getElementById('is-cash-only');
+        const cashOnlyLabel = document.getElementById('cash-only-label');
+        isCashOnlyCheckbox.addEventListener('change', (e) => {
+            cashOnlyLabel.textContent = e.target.checked ? 'Sí' : 'No';
+            cashOnlyLabel.className = e.target.checked ? 'ml-3 text-sm font-bold text-zinc-900 whitespace-nowrap min-w-[64px]' : 'ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]';
         });
 
 
@@ -331,10 +349,13 @@
             document.getElementById('modal-title').textContent = 'Añadir Nuevo Vehículo';
             isActiveCheckbox.checked = true;
             statusLabel.textContent = 'Público';
-            statusLabel.className = 'ml-3 text-sm font-bold text-zinc-700';
+            statusLabel.className = 'ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]';
             isOfferCheckbox.checked = false;
             offerLabel.textContent = 'No';
-            offerLabel.className = 'ml-3 text-sm font-bold text-zinc-700';
+            offerLabel.className = 'ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]';
+            isCashOnlyCheckbox.checked = false;
+            cashOnlyLabel.textContent = 'No';
+            cashOnlyLabel.className = 'ml-3 text-sm font-bold text-zinc-700 whitespace-nowrap min-w-[64px]';
             
             const currentImagesJson = document.getElementById('current-images-json');
             if (currentImagesJson) currentImagesJson.value = '[]';

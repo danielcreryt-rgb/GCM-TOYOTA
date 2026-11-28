@@ -61,12 +61,12 @@
     allowedTerms: [12, 18, 24, 36, 48, 60],
     defaultTerm: 48,
 
-    // Configuración de enganche (libre de 1% en 1%, desde 20% hasta 80%)
+    // Configuración de enganche (libre de 1% en 1%, desde 10% o 30% según año modelo, hasta 80%)
     downPayment: {
-      minPct: 20,
+      minPct: 10,
       maxPct: 80,
       defaultPct: 20,
-      sliderMinPct: 20,
+      sliderMinPct: 10,
       sliderMaxPct: 80,
       sliderStepPct: 1
     },
@@ -385,7 +385,17 @@
     }
     const bankConfig = GCM_FINANCE_CONFIG.banks[bankKey || GCM_FINANCE_CONFIG.defaultBank];
 
-    // 2. Plazo (12, 18, 24, 36, 48 o 60 meses)
+    /**
+     * Reglas de plazo máximo y enganche mínimo por año modelo:
+     * - 2018 y 2019 (o anteriores): Enganche mín. 30%, plazo máx. 36 meses.
+     * - 2020 y 2021: Enganche mín. 10%, plazo máx. 48 meses.
+     * - 2022 en adelante: Enganche mín. 10%, plazo máx. 60 meses.
+     */
+    const vehicleDoc = input.vehicle || input.vehicleDoc || {};
+    const carYear = Number(input.year ?? vehicleDoc.year);
+    const yearPolicy = getYearFinancingPolicy(carYear);
+
+    // 2. Plazo (condicionado al plazo máximo permitido para el año modelo)
     const rawTerm = Number(input.term ?? input.termMonths ?? input.months ?? input.plazo ?? GCM_FINANCE_CONFIG.defaultTerm);
     const isAllowedTerm = GCM_FINANCE_CONFIG.allowedTerms.includes(rawTerm);
     if (!isAllowedTerm) {
@@ -393,17 +403,19 @@
         `Plazo no permitido: ${rawTerm} meses. Los plazos válidos son ${GCM_FINANCE_CONFIG.allowedTerms.join(', ')} meses.`
       );
     }
-    const term = isAllowedTerm ? rawTerm : GCM_FINANCE_CONFIG.defaultTerm;
+    let term = isAllowedTerm ? rawTerm : GCM_FINANCE_CONFIG.defaultTerm;
+    if (term > yearPolicy.maxTerm) {
+      term = yearPolicy.maxTerm;
+    }
 
     // 3. Precio del vehículo
-    const vehicleDoc = input.vehicle || input.vehicleDoc || {};
     const rawPrice = Number(input.vehiclePrice ?? input.price ?? vehicleDoc.price);
     if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
       errors.push('El precio del vehículo debe ser un número mayor a cero.');
     }
     const vehiclePrice = Number.isFinite(rawPrice) && rawPrice > 0 ? round2(rawPrice) : 0;
 
-    // 4. Enganche (monto explícito o porcentaje)
+    // 4. Enganche (monto explícito o porcentaje, respetando el mínimo del año modelo)
     let downPaymentPct = Number(input.downPaymentPct ?? input.downPaymentPercent ?? input.porcentajeEnganche);
     let downPaymentAmount = Number(input.downPaymentAmount ?? input.enganche);
 
@@ -421,16 +433,18 @@
     } else if (Number.isFinite(downPaymentPct)) {
       if (downPaymentPct < 0) {
         errors.push('El porcentaje de enganche no puede ser negativo.');
-        downPaymentPct = GCM_FINANCE_CONFIG.downPayment.defaultPct;
+        downPaymentPct = Math.max(yearPolicy.minDownPaymentPct, GCM_FINANCE_CONFIG.downPayment.defaultPct);
       } else if (downPaymentPct >= 100) {
         errors.push('El enganche no puede ser igual o superior al 100% del precio del vehículo.');
         downPaymentPct = GCM_FINANCE_CONFIG.downPayment.maxPct;
+      } else if (Number.isFinite(carYear) && carYear > 0 && downPaymentPct < yearPolicy.minDownPaymentPct) {
+        downPaymentPct = yearPolicy.minDownPaymentPct;
       }
       downPaymentAmount = Number.isFinite(downPaymentAmount)
         ? round2(downPaymentAmount)
         : round2(vehiclePrice * (downPaymentPct / 100));
     } else {
-      downPaymentPct = GCM_FINANCE_CONFIG.downPayment.defaultPct;
+      downPaymentPct = Math.max(yearPolicy.minDownPaymentPct, GCM_FINANCE_CONFIG.downPayment.defaultPct);
       downPaymentAmount = round2(vehiclePrice * (downPaymentPct / 100));
     }
 
@@ -463,7 +477,6 @@
         ? annualRateOverride
         : defaultBankRate;
 
-    const carYear = Number(input.year ?? vehicleDoc.year);
     if (bankConfig.maxVehicleAge && Number.isFinite(carYear)) {
       const age = Math.max(0, GCM_FINANCE_CONFIG.autoInsurance.referenceYear - carYear);
       if (age > bankConfig.maxVehicleAge) {
@@ -481,6 +494,7 @@
       bankConfig,
       effectiveAnnualRate,
       term,
+      yearPolicy,
       vehiclePrice,
       downPaymentPct,
       downPaymentAmount,
@@ -1612,6 +1626,51 @@
     };
   }
 
+  /**
+   * Determina la política de financiamiento (plazo máximo y enganche mínimo) según el año modelo del vehículo.
+   * - 2018–2019 (o anteriores): Enganche mín. 30%, plazo máx. 36 meses
+   * - 2020–2021: Enganche mín. 10%, plazo máx. 48 meses
+   * - 2022 en adelante: Enganche mín. 10%, plazo máx. 60 meses
+   * @param {number|string} yearInput
+   */
+  function getYearFinancingPolicy(yearInput) {
+    const yr = Number(yearInput);
+    if (Number.isFinite(yr) && yr > 0) {
+      if (yr <= 2019) {
+        return {
+          year: yr,
+          minDownPaymentPct: 30,
+          maxTerm: 36,
+          allowedTerms: [12, 18, 24, 36],
+          label: `Modelo ${yr}: Enganche mín. 30% · Plazo máx. 36 meses`
+        };
+      }
+      if (yr === 2020 || yr === 2021) {
+        return {
+          year: yr,
+          minDownPaymentPct: 10,
+          maxTerm: 48,
+          allowedTerms: [12, 18, 24, 36, 48],
+          label: `Modelo ${yr}: Enganche mín. 10% · Plazo máx. 48 meses`
+        };
+      }
+      return {
+        year: yr,
+        minDownPaymentPct: 10,
+        maxTerm: 60,
+        allowedTerms: [12, 18, 24, 36, 48, 60],
+        label: `Modelo ${yr}: Enganche mín. 10% · Plazo máx. 60 meses`
+      };
+    }
+    return {
+      year: null,
+      minDownPaymentPct: 10,
+      maxTerm: 60,
+      allowedTerms: [12, 18, 24, 36, 48, 60],
+      label: 'Modelos 2022+: Enganche mín. 10% · Plazo máx. 60 meses'
+    };
+  }
+
   return {
     CONFIG: GCM_FINANCE_CONFIG,
     REAL_QUOTE_BENCHMARKS,
@@ -1619,6 +1678,7 @@
     formatCurrency,
     normalizeBrand,
     getBrandInsuranceFactor,
+    getYearFinancingPolicy,
     calculateAutoInsurance,
     calculateAnnuityPayment,
     calculateBbvaDiscountedBasePayment,

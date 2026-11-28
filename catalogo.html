@@ -406,7 +406,7 @@
 <p class="text-zinc-500 max-w-xs">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
 <div class="pt-1 flex items-center gap-3">
     <img src="logoanca.png" alt="Socio ANCA" class="h-9 w-auto object-contain">
-    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Socia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
+    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
 </div>
 </div>
 <div>
@@ -510,15 +510,18 @@
     function getEstimatedMonthly(car) {
         const price = Number(car.price) || 0;
         if (price <= 0) return null;
+        if (car && car.cashOnly === true) return null;
         if (window.GCMFinance && typeof window.GCMFinance.calculateFinancing === 'function') {
             try {
+                const yr = Number(car.year) || 2022;
+                const policy = window.GCMFinance.getYearFinancingPolicy ? window.GCMFinance.getYearFinancingPolicy(yr) : { minDownPaymentPct: 10, maxTerm: 48 };
                 const sim = window.GCMFinance.calculateFinancing({
                     vehiclePrice: price,
                     bankId: 'scotiabank',
-                    downPaymentPercent: 30,
-                    termMonths: 48,
+                    downPaymentPercent: Math.max(policy.minDownPaymentPct, 30),
+                    termMonths: Math.min(policy.maxTerm, 48),
                     brand: car.brand || '',
-                    year: Number(car.year) || 2022,
+                    year: yr,
                     includeWarranty: false
                 });
                 if (sim && sim.firstMonthlyPayment) {
@@ -800,7 +803,12 @@
                                         </div>
                                         ${car.oldPrice ? `<span class="text-xs font-bold text-zinc-400 line-through block mt-0.5">$${Number(car.oldPrice).toLocaleString('es-MX')}</span>` : ''}
                                     </div>
-                                    ${monthlyEst ? `
+                                    ${car.cashOnly === true ? `
+                                    <div class="text-right">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Modalidad</span>
+                                        <span class="text-xs font-extrabold text-white bg-zinc-900 px-2.5 py-1 rounded-lg inline-block mt-0.5">Solo de Contado</span>
+                                    </div>
+                                    ` : monthlyEst ? `
                                     <div class="text-right">
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Crédito desde</span>
                                         <span class="text-xs font-extrabold text-[#B02F00] bg-orange-50 border border-orange-200/60 px-2.5 py-1 rounded-lg inline-block mt-0.5">${monthlyEst}</span>
@@ -809,7 +817,7 @@
                                 </div>
 
                                 <button type="button" class="w-full py-3 bg-zinc-100 group-hover:bg-[#FF5722] text-zinc-800 group-hover:text-white rounded-xl font-headline font-extrabold text-xs uppercase tracking-wider transition-all duration-200 flex justify-center items-center gap-1.5">
-                                    <span>Ver Ficha y Cotizar</span>
+                                    <span>${car.cashOnly === true ? 'Ver Ficha del Auto' : 'Ver Ficha y Cotizar'}</span>
                                     <span class="material-symbols-outlined text-base group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
                                 </button>
                             </div>

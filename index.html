@@ -242,7 +242,7 @@
                     Respaldo Nacional
                 </span>
                 <div class="font-headline font-black text-sm sm:text-base text-white leading-tight">
-                    Agencia Socia Oficial ANCA
+                    Agencia Oficial ANCA
                 </div>
                 <p class="text-[11px] text-zinc-300 leading-snug max-w-[180px]">
                     Certeza jurídica y compra 100% segura en Durango.
@@ -324,7 +324,7 @@
 
             <div class="space-y-1.5 border-t border-white/10 pt-3.5">
                 <h2 class="font-headline font-black text-base tracking-tight text-white">
-                    Agencia Socia Oficial ANCA
+                    Agencia Oficial ANCA
                 </h2>
                 <p class="text-xs text-zinc-300 leading-relaxed">
                     Certeza jurídica, revisión documental y tranquilidad total en cada operación.
@@ -624,7 +624,7 @@
 <p class="text-zinc-500 max-w-xs">Redefiniendo la experiencia automotriz en Durango, MX a través de la precisión y la confianza.</p>
 <div class="pt-1 flex items-center gap-3">
     <img src="logoanca.png" alt="Socio ANCA" class="h-9 w-auto object-contain">
-    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Socia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
+    <span class="text-xs font-bold text-zinc-600 leading-tight">Agencia Oficial <strong class="text-zinc-900">ANCA</strong><br><span class="text-[11px] font-normal text-zinc-500">Créditos: BBVA · Scotiabank · CrediGO · Caja Hipódromo</span></span>
 </div>
 </div>
 <div>
@@ -683,17 +683,20 @@
     }
 
     function getEstimatedMonthly(car) {
+        if (car && car.cashOnly === true) return null;
         const price = Number(car.price) || 0;
         if (price <= 0) return null;
         if (window.GCMFinance && typeof window.GCMFinance.calculateFinancing === 'function') {
             try {
+                const yr = Number(car.year) || 2022;
+                const policy = window.GCMFinance.getYearFinancingPolicy ? window.GCMFinance.getYearFinancingPolicy(yr) : { minDownPaymentPct: 10, maxTerm: 48 };
                 const sim = window.GCMFinance.calculateFinancing({
                     vehiclePrice: price,
                     bankId: 'scotiabank',
-                    downPaymentPercent: 30,
-                    termMonths: 48,
+                    downPaymentPercent: Math.max(policy.minDownPaymentPct, 30),
+                    termMonths: Math.min(policy.maxTerm, 48),
                     brand: car.brand || '',
-                    year: Number(car.year) || 2022,
+                    year: yr,
                     includeWarranty: false
                 });
                 if (sim && sim.firstMonthlyPayment) {
@@ -780,7 +783,12 @@
                                         ${car.oldPrice ? `<span class="text-xs font-bold text-zinc-400 line-through">$${Number(car.oldPrice).toLocaleString('es-MX')}</span>` : ''}
                                     </div>
                                 </div>
-                                ${monthlyEst ? `
+                                ${car.cashOnly === true ? `
+                                <div class="text-right">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Modalidad</span>
+                                    <span class="text-xs font-extrabold text-white bg-zinc-900 px-2.5 py-1 rounded-lg inline-block mt-0.5">Solo de Contado</span>
+                                </div>
+                                ` : monthlyEst ? `
                                 <div class="text-right">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Est. desde</span>
                                     <span class="text-xs font-extrabold text-[#B02F00] bg-orange-50 px-2.5 py-1 rounded-lg inline-block mt-0.5">${monthlyEst}</span>

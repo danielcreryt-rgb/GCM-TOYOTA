@@ -13,6 +13,17 @@
   const fmt = (val, decimals = true) =>
     window.GCMFinance ? window.GCMFinance.formatCurrency(val, decimals) : `$${Number(val || 0).toLocaleString('es-MX')} MXN`;
 
+  function parseMoneyInput(val) {
+    const cleaned = String(val || '').replace(/[^0-9.]/g, '');
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function formatMoneyInput(val) {
+    const num = Math.round(Number(val) || 0);
+    return num.toLocaleString('es-MX');
+  }
+
   /**
    * Actualiza el relleno visual de un input[type="range"] con el naranja de GCM.
    * @param {HTMLInputElement} slider
@@ -37,10 +48,35 @@
   function initCompactCalculator(car) {
     if (!window.GCMFinance || !car) return;
 
+    const financeSection = document.getElementById('gcm-compact-finance-section');
+    const cashOnlySection = document.getElementById('gcm-compact-cashonly-section');
+    const cashOnlyWaLink = document.getElementById('gcm-cashonly-wa-link');
+
+    // Si el vehículo está marcado como "Solo de Contado" en el panel admin, ocultamos el cotizador bancario
+    if (car.cashOnly === true) {
+      if (financeSection) financeSection.classList.add('hidden');
+      if (cashOnlySection) cashOnlySection.classList.remove('hidden');
+      if (cashOnlyWaLink) {
+        const carLabel = [car.brand, car.model, car.year].filter(Boolean).join(' ');
+        const msg = `Hola GCM Automotors, me interesa comprar de contado el ${carLabel} (${fmt(car.price, false)} MXN). ¿Me pueden brindar más información?`;
+        cashOnlyWaLink.href = `https://wa.me/5216181019601?text=${encodeURIComponent(msg)}`;
+      }
+      return;
+    } else {
+      if (financeSection) financeSection.classList.remove('hidden');
+      if (cashOnlySection) cashOnlySection.classList.add('hidden');
+    }
+
+    const yearPolicy = window.GCMFinance.getYearFinancingPolicy
+      ? window.GCMFinance.getYearFinancingPolicy(car.year)
+      : { minDownPaymentPct: 10, maxTerm: 60, allowedTerms: [12, 18, 24, 36, 48, 60], label: '' };
+
     const state = {
       bank: 'bbva',
-      downPaymentPct: 20,
-      term: 48
+      downPaymentMode: 'pct',
+      downPaymentPct: Math.max(yearPolicy.minDownPaymentPct, 20),
+      downPaymentAmount: null,
+      term: Math.min(yearPolicy.maxTerm, 48)
     };
 
     // Referencias DOM del cotizador compacto
@@ -53,7 +89,10 @@
     const lifeNoteEl = document.getElementById('gcm-compact-life-note');
     const engPctEl = document.getElementById('gcm-compact-eng-pct');
     const engMoneyEl = document.getElementById('gcm-compact-eng-money');
+    const engMoneyInput = document.getElementById('gcm-compact-eng-money-input');
     const engSlider = document.getElementById('gcm-compact-eng-slider');
+    const engMinLabel = document.getElementById('gcm-compact-eng-min-label');
+    const yearRuleEl = document.getElementById('gcm-compact-year-rule');
     const pctChips = document.querySelectorAll('[data-gcm-compact-pct]');
     const termBtns = document.querySelectorAll('[data-gcm-compact-term]');
     const monthlyEl = document.getElementById('gcm-compact-monthly');
@@ -63,8 +102,34 @@
 
     if (!monthlyEl) return;
 
-    function renderCompact() {
-      const result = window.GCMFinance.calculate({
+    function getCompactBounds() {
+      const price = Number(car.price) || 0;
+      const minAmt = Math.round((price * yearPolicy.minDownPaymentPct) / 100);
+      const maxAmt = Math.round((price * 80) / 100);
+      return { price, minAmt, maxAmt };
+    }
+
+    function renderCompact(flags = {}) {
+      const { price, minAmt, maxAmt } = getCompactBounds();
+
+      // Aplicar restricciones de año modelo
+      if (state.downPaymentMode === 'amount' && Number.isFinite(state.downPaymentAmount) && price > 0) {
+        const clampedAmt = Math.max(minAmt, Math.min(maxAmt, state.downPaymentAmount));
+        state.downPaymentAmount = clampedAmt;
+        state.downPaymentPct = Math.round((clampedAmt / price) * 100);
+      } else {
+        if (state.downPaymentPct < yearPolicy.minDownPaymentPct) {
+          state.downPaymentPct = yearPolicy.minDownPaymentPct;
+        }
+        if (state.downPaymentPct > 80) {
+          state.downPaymentPct = 80;
+        }
+      }
+      if (state.term > yearPolicy.maxTerm) {
+        state.term = yearPolicy.maxTerm;
+      }
+
+      const calcParams = {
         vehicle: car,
         vehiclePrice: car.price,
         brand: car.brand,
@@ -72,10 +137,16 @@
         year: car.year,
         vehicleId: car.id,
         bank: state.bank,
-        downPaymentPct: state.downPaymentPct,
         term: state.term,
         includeWarranty: false
-      });
+      };
+      if (state.downPaymentMode === 'amount' && Number.isFinite(state.downPaymentAmount)) {
+        calcParams.downPaymentAmount = state.downPaymentAmount;
+      } else {
+        calcParams.downPaymentPct = state.downPaymentPct;
+      }
+
+      const result = window.GCMFinance.calculate(calcParams);
 
       // 1. Precio del automóvil obtenido de Firebase
       if (priceEl) {
@@ -93,7 +164,7 @@
         rateEl.textContent = `${result.bank.annualRate.toFixed(2)}%`;
       }
       if (scotiaRateEl) {
-        scotiaRateEl.textContent = state.downPaymentPct >= 40 ? '11.00%' : '13.99%';
+        scotiaRateEl.textContent = result.downPayment.percentage >= 40 ? '11.00%' : '13.99%';
       }
       if (bankNameEl) {
         bankNameEl.textContent = result.bank.name;
@@ -106,26 +177,46 @@
         lifeNoteEl.textContent = `${fmt(result.resumen.seguroVida, false)} MXN`;
       }
 
-      // 4. Enganche ajustable (1% a 80%)
+      // 4. Enganche ajustable (condicionado por año modelo)
+      const displayPct = Number.isInteger(result.downPayment.percentage)
+        ? `${result.downPayment.percentage}%`
+        : `${result.downPayment.percentage.toFixed(1)}%`;
       if (engPctEl) {
-        engPctEl.textContent = `${result.downPayment.percentage}%`;
+        engPctEl.textContent = displayPct;
       }
       if (engMoneyEl) {
         engMoneyEl.textContent = `${fmt(result.downPayment.amount, false)} MXN`;
       }
+      if (engMoneyInput && !flags.skipMoneyInputUpdate) {
+        engMoneyInput.value = formatMoneyInput(result.downPayment.amount);
+      }
+      if (engMinLabel) {
+        engMinLabel.textContent = `Mín. ${yearPolicy.minDownPaymentPct}%`;
+      }
       if (engSlider) {
-        engSlider.value = String(state.downPaymentPct);
+        engSlider.min = String(yearPolicy.minDownPaymentPct);
+        engSlider.value = String(Math.max(yearPolicy.minDownPaymentPct, Math.min(80, Math.round(result.downPayment.percentage))));
         updateSliderTrack(engSlider);
       }
       pctChips.forEach((chip) => {
         const chipVal = Number(chip.getAttribute('data-gcm-compact-pct'));
-        chip.classList.toggle('active', chipVal === state.downPaymentPct);
+        const isAllowedChip = chipVal >= yearPolicy.minDownPaymentPct;
+        chip.classList.toggle('hidden', !isAllowedChip);
+        chip.classList.toggle('active', isAllowedChip && state.downPaymentMode === 'pct' && chipVal === state.downPaymentPct);
       });
 
-      // 5. Plazo seleccionado (12, 18, 24, 36, 48 o 60 meses)
+      // 5. Plazo seleccionado (condicionado por año modelo)
+      if (yearRuleEl) {
+        yearRuleEl.textContent = yearPolicy.label;
+      }
       termBtns.forEach((btn) => {
         const tVal = Number(btn.getAttribute('data-gcm-compact-term'));
-        btn.classList.toggle('active', tVal === state.term);
+        const isAllowedTerm = tVal <= yearPolicy.maxTerm;
+        btn.disabled = !isAllowedTerm;
+        btn.classList.toggle('opacity-35', !isAllowedTerm);
+        btn.classList.toggle('cursor-not-allowed', !isAllowedTerm);
+        btn.classList.toggle('line-through', !isAllowedTerm);
+        btn.classList.toggle('active', isAllowedTerm && tVal === state.term);
       });
 
       // 6. Mensualidad estimada destacada (sin seguro de auto agregado)
@@ -173,8 +264,46 @@
     // Evento de slider de enganche
     if (engSlider) {
       engSlider.addEventListener('input', (e) => {
+        state.downPaymentMode = 'pct';
+        state.downPaymentAmount = null;
         state.downPaymentPct = Number(e.target.value);
         renderCompact();
+      });
+    }
+
+    // Input manual de monto exacto de enganche en pesos MXN (ficha del carro)
+    if (engMoneyInput) {
+      engMoneyInput.addEventListener('focus', () => {
+        const raw = parseMoneyInput(engMoneyInput.value);
+        if (Number.isFinite(raw)) {
+          engMoneyInput.value = String(Math.round(raw));
+        }
+        engMoneyInput.select();
+      });
+      engMoneyInput.addEventListener('input', (e) => {
+        const { minAmt, maxAmt } = getCompactBounds();
+        const val = parseMoneyInput(e.target.value);
+        if (Number.isFinite(val) && val >= minAmt && val <= maxAmt) {
+          state.downPaymentMode = 'amount';
+          state.downPaymentAmount = val;
+          renderCompact({ skipMoneyInputUpdate: true });
+        }
+      });
+      const commitCompactMoney = () => {
+        const { minAmt, maxAmt } = getCompactBounds();
+        let val = parseMoneyInput(engMoneyInput.value);
+        if (!Number.isFinite(val) || val < minAmt) val = minAmt;
+        if (val > maxAmt) val = maxAmt;
+        state.downPaymentMode = 'amount';
+        state.downPaymentAmount = Math.round(val);
+        renderCompact();
+      };
+      engMoneyInput.addEventListener('blur', commitCompactMoney);
+      engMoneyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          engMoneyInput.blur();
+        }
       });
     }
 
@@ -182,7 +311,9 @@
     pctChips.forEach((chip) => {
       chip.addEventListener('click', () => {
         const val = Number(chip.getAttribute('data-gcm-compact-pct'));
-        if (Number.isFinite(val)) {
+        if (Number.isFinite(val) && val >= yearPolicy.minDownPaymentPct) {
+          state.downPaymentMode = 'pct';
+          state.downPaymentAmount = null;
           state.downPaymentPct = val;
           renderCompact();
         }
@@ -193,7 +324,7 @@
     termBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = Number(btn.getAttribute('data-gcm-compact-term'));
-        if (window.GCMFinance.CONFIG.allowedTerms.includes(val)) {
+        if (window.GCMFinance.CONFIG.allowedTerms.includes(val) && val <= yearPolicy.maxTerm) {
           state.term = val;
           renderCompact();
         }
@@ -227,7 +358,9 @@
       manualBrand: '',
       manualYear: new Date().getFullYear() - 2,
       bank: urlParams.bank || 'bbva',
+      downPaymentMode: 'pct',
       downPaymentPct: urlParams.downPaymentPct || 20,
+      downPaymentAmount: null,
       term: urlParams.term || 48,
       includeWarranty: urlParams.bank === 'scotiabank' ? Boolean(urlParams.includeWarranty) : false,
       tableFilterYear: 'all', // 'all' o 1..5
@@ -260,8 +393,12 @@
 
       engPctLabel: document.getElementById('gcm-full-eng-pct'),
       engMoneyLabel: document.getElementById('gcm-full-eng-money'),
+      engMoneyInput: document.getElementById('gcm-full-eng-money-input'),
       engSlider: document.getElementById('gcm-full-eng-slider'),
       engInputPct: document.getElementById('gcm-full-eng-input'),
+      engTitleLabel: document.getElementById('gcm-full-eng-title'),
+      engMinLabel: document.getElementById('gcm-full-eng-min-label'),
+      yearRuleEl: document.getElementById('gcm-full-year-rule'),
       engChips: document.querySelectorAll('[data-gcm-full-pct]'),
 
       termBtns: document.querySelectorAll('[data-gcm-full-term]'),
@@ -388,10 +525,18 @@
         if (docSnap.exists) {
           const data = docSnap.data();
           data.id = docSnap.id;
-          state.vehicleDoc = data;
-          state.mode = 'vehicle';
-          state.manualPrice = Number(data.price) || 350000;
-          state.loadError = null;
+          if (data.cashOnly === true) {
+            state.mode = 'manual';
+            state.vehicleDoc = null;
+            state.carId = null;
+            state.loadError = `El vehículo ${data.brand || ''} ${data.model || ''} ${data.year || ''} aplica únicamente para venta de contado (sin financiamiento). Puedes simular otro auto del inventario o usar la simulación libre.`;
+          } else {
+            state.vehicleDoc = data;
+            state.mode = 'vehicle';
+            state.manualPrice = Number(data.price) || 350000;
+            state.manualYear = Number(data.year) || state.manualYear;
+            state.loadError = null;
+          }
         } else {
           state.mode = 'manual';
           state.loadError =
@@ -399,13 +544,13 @@
         }
       }
 
-      // Cargar catálogo de vehículos activos para el selector rápido
+      // Cargar catálogo de vehículos activos y elegibles para financiamiento (excluir los marcados como Solo de Contado)
       const snap = await db.collection('inventory').where('isActive', '==', true).get();
       const cars = [];
       snap.forEach((doc) => {
         const c = doc.data();
         c.id = doc.id;
-        if (c && Number(c.price) > 0) {
+        if (c && Number(c.price) > 0 && c.cashOnly !== true) {
           cars.push(c);
         }
       });
@@ -544,43 +689,102 @@
     // Slider de enganche
     if (els.engSlider) {
       els.engSlider.addEventListener('input', (e) => {
+        state.downPaymentMode = 'pct';
+        state.downPaymentAmount = null;
         state.downPaymentPct = Number(e.target.value);
         renderFullCalculator(state, els);
       });
     }
 
-    // Input numérico exacto de % de enganche (20% a 80% de 1 en 1)
+    // Input numérico exacto de % de enganche (condicionado por año modelo hasta 80% de 1 en 1)
     if (els.engInputPct) {
       els.engInputPct.addEventListener('input', (e) => {
+        const minPct = Number(els.engInputPct.min) || 10;
         const val = Number(e.target.value);
-        if (Number.isFinite(val) && val >= 20 && val <= 80) {
+        if (Number.isFinite(val) && val >= minPct && val <= 80) {
+          state.downPaymentMode = 'pct';
+          state.downPaymentAmount = null;
           state.downPaymentPct = Math.round(val);
           renderFullCalculator(state, els, { skipPctInputUpdate: true });
         }
       });
       els.engInputPct.addEventListener('blur', (e) => {
+        const minPct = Number(els.engInputPct.min) || 10;
         let val = Math.round(Number(e.target.value));
-        if (!Number.isFinite(val) || val < 20) val = 20;
+        if (!Number.isFinite(val) || val < minPct) val = minPct;
         if (val > 80) val = 80;
+        state.downPaymentMode = 'pct';
+        state.downPaymentAmount = null;
         state.downPaymentPct = val;
         renderFullCalculator(state, els);
+      });
+    }
+
+    // Input manual de monto exacto de enganche en pesos MXN (simulador completo)
+    if (els.engMoneyInput) {
+      const getFullMoneyBounds = () => {
+        const isVeh = state.mode === 'vehicle' && state.vehicleDoc;
+        const price = isVeh ? Number(state.vehicleDoc.price) : Number(state.manualPrice);
+        const yr = isVeh ? Number(state.vehicleDoc.year) : Number(state.manualYear);
+        const policy = window.GCMFinance.getYearFinancingPolicy
+          ? window.GCMFinance.getYearFinancingPolicy(yr)
+          : { minDownPaymentPct: 10 };
+        const minAmt = Math.round((price * policy.minDownPaymentPct) / 100);
+        const maxAmt = Math.round((price * 80) / 100);
+        return { price, minAmt, maxAmt };
+      };
+      els.engMoneyInput.addEventListener('focus', () => {
+        const raw = parseMoneyInput(els.engMoneyInput.value);
+        if (Number.isFinite(raw)) {
+          els.engMoneyInput.value = String(Math.round(raw));
+        }
+        els.engMoneyInput.select();
+      });
+      els.engMoneyInput.addEventListener('input', (e) => {
+        const { minAmt, maxAmt } = getFullMoneyBounds();
+        const val = parseMoneyInput(e.target.value);
+        if (Number.isFinite(val) && val >= minAmt && val <= maxAmt) {
+          state.downPaymentMode = 'amount';
+          state.downPaymentAmount = val;
+          renderFullCalculator(state, els, { skipMoneyInputUpdate: true });
+        }
+      });
+      const commitFullMoney = () => {
+        const { minAmt, maxAmt } = getFullMoneyBounds();
+        let val = parseMoneyInput(els.engMoneyInput.value);
+        if (!Number.isFinite(val) || val < minAmt) val = minAmt;
+        if (val > maxAmt) val = maxAmt;
+        state.downPaymentMode = 'amount';
+        state.downPaymentAmount = Math.round(val);
+        renderFullCalculator(state, els);
+      };
+      els.engMoneyInput.addEventListener('blur', commitFullMoney);
+      els.engMoneyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          els.engMoneyInput.blur();
+        }
       });
     }
 
     // Chips rápidos de enganche
     els.engChips.forEach((chip) => {
       chip.addEventListener('click', () => {
+        const minPct = Number(els.engSlider && els.engSlider.min) || 10;
         const pct = Number(chip.getAttribute('data-gcm-full-pct'));
-        if (Number.isFinite(pct) && pct >= 20 && pct <= 80) {
+        if (Number.isFinite(pct) && pct >= minPct && pct <= 80) {
+          state.downPaymentMode = 'pct';
+          state.downPaymentAmount = null;
           state.downPaymentPct = pct;
           renderFullCalculator(state, els);
         }
       });
     });
 
-    // Botones de plazo (12, 18, 24, 36, 48, 60)
+    // Botones de plazo (condicionados por año modelo)
     els.termBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.disabled) return;
         const t = Number(btn.getAttribute('data-gcm-full-term'));
         if (window.GCMFinance.CONFIG.allowedTerms.includes(t)) {
           state.term = t;
@@ -679,6 +883,30 @@
       }
     }
 
+    // Aplicar política de año modelo (2018-2019: mín 30%, máx 36M | 2020-2021: mín 10%, máx 48M | 2022+: mín 10%, máx 60M)
+    const yearPolicy = window.GCMFinance.getYearFinancingPolicy
+      ? window.GCMFinance.getYearFinancingPolicy(activeYear)
+      : { minDownPaymentPct: 10, maxTerm: 60, allowedTerms: [12, 18, 24, 36, 48, 60], label: '' };
+
+    const minMoneyAmt = Math.round((activePrice * yearPolicy.minDownPaymentPct) / 100);
+    const maxMoneyAmt = Math.round((activePrice * 80) / 100);
+
+    if (state.downPaymentMode === 'amount' && Number.isFinite(state.downPaymentAmount) && activePrice > 0) {
+      const clampedAmt = Math.max(minMoneyAmt, Math.min(maxMoneyAmt, state.downPaymentAmount));
+      state.downPaymentAmount = clampedAmt;
+      state.downPaymentPct = Math.round((clampedAmt / activePrice) * 100);
+    } else {
+      if (state.downPaymentPct < yearPolicy.minDownPaymentPct) {
+        state.downPaymentPct = yearPolicy.minDownPaymentPct;
+      }
+      if (state.downPaymentPct > 80) {
+        state.downPaymentPct = 80;
+      }
+    }
+    if (state.term > yearPolicy.maxTerm) {
+      state.term = yearPolicy.maxTerm;
+    }
+
     // Ejecutar el motor matemático principal para la selección actual
     const isScotiaActive = state.bank === 'scotiabank';
     if (els.warrantyBox) {
@@ -696,10 +924,14 @@
       model: activeModel,
       year: activeYear,
       bank: state.bank,
-      downPaymentPct: state.downPaymentPct,
       term: state.term,
       includeWarranty: isScotiaActive && Boolean(state.includeWarranty)
     };
+    if (state.downPaymentMode === 'amount' && Number.isFinite(state.downPaymentAmount)) {
+      calcInput.downPaymentAmount = state.downPaymentAmount;
+    } else {
+      calcInput.downPaymentPct = state.downPaymentPct;
+    }
 
     const result = window.GCMFinance.calculate(calcInput);
 
@@ -728,29 +960,52 @@
       els.cmpScotiaRate.textContent = scotiaDynamicRateText;
     }
 
-    // Actualizar controles de enganche (20% a 80% de 1 en 1)
+    // Actualizar controles de enganche (condicionados por año modelo hasta 80% de 1 en 1)
+    if (els.engTitleLabel) {
+      els.engTitleLabel.textContent = `3. Enganche Libre (${yearPolicy.minDownPaymentPct}% a 80%)`;
+    }
+    if (els.engMinLabel) {
+      els.engMinLabel.textContent = `${yearPolicy.minDownPaymentPct}%`;
+    }
     if (els.engPctLabel) els.engPctLabel.textContent = `${result.downPayment.percentage}%`;
     if (els.engMoneyLabel) els.engMoneyLabel.textContent = `${fmt(result.downPayment.amount, true)} MXN`;
+    if (els.engMoneyInput && !flags.skipMoneyInputUpdate) {
+      els.engMoneyInput.value = formatMoneyInput(result.downPayment.amount);
+    }
     if (els.engSlider) {
+      els.engSlider.min = String(yearPolicy.minDownPaymentPct);
       const clampedSlider = Math.max(
-        Number(els.engSlider.min) || 20,
-        Math.min(Number(els.engSlider.max) || 80, result.downPayment.percentage)
+        yearPolicy.minDownPaymentPct,
+        Math.min(Number(els.engSlider.max) || 80, Math.round(result.downPayment.percentage))
       );
       els.engSlider.value = String(clampedSlider);
       updateSliderTrack(els.engSlider);
     }
-    if (els.engInputPct && !flags.skipPctInputUpdate) {
-      els.engInputPct.value = String(result.downPayment.percentage);
+    if (els.engInputPct) {
+      els.engInputPct.min = String(yearPolicy.minDownPaymentPct);
+      if (!flags.skipPctInputUpdate) {
+        els.engInputPct.value = String(Math.round(result.downPayment.percentage));
+      }
     }
     els.engChips.forEach((chip) => {
       const chipPct = Number(chip.getAttribute('data-gcm-full-pct'));
-      chip.classList.toggle('active', chipPct === result.downPayment.percentage);
+      const isAllowedChip = chipPct >= yearPolicy.minDownPaymentPct;
+      chip.classList.toggle('hidden', !isAllowedChip);
+      chip.classList.toggle('active', isAllowedChip && state.downPaymentMode === 'pct' && chipPct === state.downPaymentPct);
     });
 
-    // Actualizar botones de plazo
+    // Actualizar botones de plazo (bloqueando los que exceden el plazo máximo del año modelo)
+    if (els.yearRuleEl) {
+      els.yearRuleEl.textContent = yearPolicy.label;
+    }
     els.termBtns.forEach((btn) => {
       const tVal = Number(btn.getAttribute('data-gcm-full-term'));
-      btn.classList.toggle('active', tVal === state.term);
+      const isAllowedTerm = tVal <= yearPolicy.maxTerm;
+      btn.disabled = !isAllowedTerm;
+      btn.classList.toggle('opacity-35', !isAllowedTerm);
+      btn.classList.toggle('cursor-not-allowed', !isAllowedTerm);
+      btn.classList.toggle('line-through', !isAllowedTerm);
+      btn.classList.toggle('active', isAllowedTerm && tVal === state.term);
     });
 
     // Actualizar Hero Card de resultados principales
