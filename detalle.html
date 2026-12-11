@@ -6,6 +6,8 @@
 <title>Detalles | GCM AUTOMOTORS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="dns-prefetch" href="https://res.cloudinary.com">
 <link rel="preconnect" href="https://i.ibb.co" crossorigin>
 <link rel="dns-prefetch" href="https://i.ibb.co">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -103,8 +105,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
     <!-- GCM Finance System -->
     <link rel="stylesheet" href="gcm-finance.css"/>
-    <script src="gcm-finance.js?v=20261211"></script>
-    <script src="gcm-financiamiento-ui.js?v=20261211"></script>
+    <script src="gcm-finance.js?v=20261211cld"></script>
+    <script src="gcm-financiamiento-ui.js?v=20261211cld"></script>
 </head>
 <body class="bg-surface font-body text-on-surface">
 <!-- TopNavBar Unificado GCM -->
@@ -709,16 +711,17 @@
                 const counterBadge = document.getElementById('photo-counter-badge');
                 if (mainImg && car.images && car.images[0]) {
                     const firstRaw = car.images[0];
+                    const firstOptimized = window.GCMImage ? window.GCMImage.optimizeUrl(firstRaw, 1400, 85) : firstRaw;
                     mainImg.alt = fullTitle || 'Vehículo GCM';
                     mainImg.setAttribute('data-raw-src', firstRaw);
                     mainImg.setAttribute('data-fallback-step', '0');
                     mainImg.onload = function() {
-                        if (window.GCMImage) window.GCMImage.markLoaded(firstRaw);
+                        if (window.GCMImage) window.GCMImage.markLoaded(firstOptimized);
                     };
                     mainImg.onerror = function() {
                         if (window.GCMImage) window.GCMImage.handleError(this);
                     };
-                    mainImg.src = window.GCMImage ? window.GCMImage.optimizeUrl(firstRaw) : firstRaw;
+                    mainImg.src = firstOptimized;
                 }
 
                 // Dynamic WhatsApp messages per vehicle
@@ -751,11 +754,18 @@
 
                 function preloadNextNeighbor(centerIdx) {
                     if (!window.GCMImage || !Array.isArray(car.images) || car.images.length <= 1) return;
-                    const nextIdx = (centerIdx + 1) % car.images.length;
-                    const nextRaw = car.images[nextIdx];
-                    if (nextRaw && typeof window.GCMImage.enqueueBackgroundPreload === 'function') {
-                        window.GCMImage.enqueueBackgroundPreload(nextRaw, fullTitle);
-                    }
+                    const total = car.images.length;
+                    const offsets = [1, 2, -1];
+                    offsets.forEach((offset, pos) => {
+                        const neighborIdx = (centerIdx + offset + total) % total;
+                        const neighborRaw = car.images[neighborIdx];
+                        if (!neighborRaw) return;
+                        if (window.GCMImage.isCloudinaryUrl && window.GCMImage.isCloudinaryUrl(neighborRaw)) {
+                            window.GCMImage.preloadWithFallback(neighborRaw, 1400, 85, fullTitle);
+                        } else if (pos === 0 && typeof window.GCMImage.enqueueBackgroundPreload === 'function') {
+                            window.GCMImage.enqueueBackgroundPreload(neighborRaw, fullTitle);
+                        }
+                    });
                 }
 
                 function updateCounter() {
@@ -793,13 +803,16 @@
                         const action = isTrigger ? `window.toggleGallery(true)` : `window.setMainImage(${i})`;
                         const isActive = (i === currentImgIdx && !isTrigger);
                         const safeRaw = window.GCMImage ? window.GCMImage.escapeAttr(rawImg) : rawImg;
-                        const alreadyReady = (i === 0) || !window.GCMImage || window.GCMImage.isLoaded(rawImg);
-                        const initialSrc = alreadyReady ? safeRaw : window.GCMImage.TRANSPARENT_PIXEL;
-                        const deferredAttr = alreadyReady ? '' : `data-deferred-src="${safeRaw}"`;
+                        const isCld = window.GCMImage && window.GCMImage.isCloudinaryUrl && window.GCMImage.isCloudinaryUrl(rawImg);
+                        const thumbUrl = window.GCMImage ? window.GCMImage.optimizeUrl(rawImg, 280, 78) : rawImg;
+                        const safeThumb = window.GCMImage ? window.GCMImage.escapeAttr(thumbUrl) : thumbUrl;
+                        const loadImmediately = isCld || (i === 0) || !window.GCMImage || window.GCMImage.isLoaded(thumbUrl);
+                        const initialSrc = loadImmediately ? safeThumb : window.GCMImage.TRANSPARENT_PIXEL;
+                        const deferredAttr = loadImmediately ? '' : `data-deferred-src="${safeThumb}"`;
 
                         return `
-                            <div data-thumb-idx="${i}" data-thumb-trigger="${isTrigger ? '1' : '0'}" class="relative rounded-xl overflow-hidden aspect-[16/10] bg-zinc-200/80 ${alreadyReady ? '' : 'animate-pulse'} cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
-                                <img alt="${safeAlt}" class="w-full h-full object-cover ${alreadyReady ? '' : 'opacity-0'} group-hover/thumb:scale-105 transition-all duration-300" decoding="async" data-raw-src="${safeRaw}" ${deferredAttr} src="${initialSrc}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
+                            <div data-thumb-idx="${i}" data-thumb-trigger="${isTrigger ? '1' : '0'}" class="relative rounded-xl overflow-hidden aspect-[16/10] bg-zinc-200/80 ${loadImmediately ? '' : 'animate-pulse'} cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
+                                <img alt="${safeAlt}" class="w-full h-full object-cover ${loadImmediately ? '' : 'opacity-0'} group-hover/thumb:scale-105 transition-all duration-300" loading="${i < 10 ? 'eager' : 'lazy'}" decoding="async" data-raw-src="${safeRaw}" ${deferredAttr} src="${initialSrc}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
                                 ${isTrigger ? `
                                     <div class="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white text-[10px] font-bold font-label uppercase tracking-wider gap-0.5">
                                         <span class="material-symbols-outlined text-sm">add_circle</span>
@@ -834,16 +847,17 @@
 
                     if (!mainImg) return;
                     const targetRaw = car.images[currentImgIdx];
+                    const targetOptimized = window.GCMImage ? window.GCMImage.optimizeUrl(targetRaw, 1400, 85) : targetRaw;
                     const seq = ++activeLoadSeq;
 
-                    if (window.GCMImage && window.GCMImage.isLoaded(targetRaw)) {
+                    if (window.GCMImage && window.GCMImage.isLoaded(targetOptimized)) {
                         if (mainImgLoader) {
                             mainImgLoader.classList.remove('opacity-100');
                             mainImgLoader.classList.add('opacity-0');
                         }
                         mainImg.setAttribute('data-raw-src', targetRaw);
                         mainImg.setAttribute('data-fallback-step', '0');
-                        mainImg.src = targetRaw;
+                        mainImg.src = targetOptimized;
                         preloadNextNeighbor(currentImgIdx);
                         return;
                     }
@@ -885,15 +899,16 @@
                     };
 
                     if (window.GCMImage && typeof window.GCMImage.preloadWithFallback === 'function') {
-                        window.GCMImage.preloadWithFallback(targetRaw, 0, 0, fullTitle).then(applyDecodedSrc);
+                        window.GCMImage.preloadWithFallback(targetRaw, 1400, 85, fullTitle).then(applyDecodedSrc);
                     } else {
-                        applyDecodedSrc(targetRaw);
+                        applyDecodedSrc(targetOptimized);
                     }
                 };
 
                 window.toggleGallery = function(expand) {
                     isExpanded = expand;
                     renderGallery();
+                preloadNextNeighbor(0);
                 };
 
                 if (viewLessBtn) viewLessBtn.onclick = () => window.toggleGallery(false);
@@ -948,6 +963,7 @@
                 }
 
                 renderGallery();
+                preloadNextNeighbor(0);
 
 
             // Inicializar Cotizador Compacto GCM conectado al motor matemático único

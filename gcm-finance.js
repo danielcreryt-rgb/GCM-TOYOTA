@@ -1696,15 +1696,16 @@
 
 /**
  * ============================================================================
- * GCM AUTOMOTORS — MOTOR COMPARTIDO DE CARGA DIRECTA Y FLUIDEZ DE IMÁGENES
+ * GCM AUTOMOTORS — MOTOR OFICIAL DE IMÁGENES CLOUDINARY CDN (rdo1rv9x)
  * ============================================================================
- * - Carga 100% directa desde ImgBB (sin proxies externos que ImgBB bloquee con
- *   pantallas azules de "service unavailable" y reutilizando la misma URL en caché
- *   entre Catálogo, Foto Principal y Miniaturas).
- * - Cola inteligente de concurrencia controlada (máx. 3 descargas simultáneas)
- *   para que al abrir "+15 fotos" no se sature ImgBB ni el internet del cliente,
- *   dando siempre prioridad máxima a la foto grande seleccionada.
- * - Unifica la foto de portada (priorizando `imageMain` igual que el Panel Admin).
+ * - Convierte automáticamente las fotos del catálogo a Cloudinary CDN (rdo1rv9x)
+ *   con redimensionamiento nativo ultrarrápido:
+ *     * Miniaturas galería: f_auto,q_auto,w_280,c_limit (~10 KB, instantáneas)
+ *     * Tarjetas catálogo:  f_auto,q_auto,w_680,c_limit (~45 KB)
+ *     * Foto principal HD:  f_auto,q_auto:good,w_1400,c_limit (~115 KB)
+ * - Si alguna foto secundaria vieja sigue en un nodo caído (503) de ImgBB,
+ *   oculta limpiamente esa miniatura caída para que jamás aparezcan pantallas
+ *   azules de "imgbb.com service unavailable".
  */
 (function initGCMImageEngine(root) {
   if (!root || root.GCMImage) return;
@@ -1712,11 +1713,140 @@
   const TRANSPARENT_PIXEL =
     'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+  // Mapa directo de fotos ya migradas a la cuenta oficial Cloudinary (rdo1rv9x)
+  const CLOUDINARY_MIGRATED_MAP = {
+    "https://i.ibb.co/SXJBZwzh/FB-IMG-1796966659369.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016457/gcm_inventario/ufovsub9bho1wfsouwrk.jpg",
+    "https://i.ibb.co/KjQvL8ZY/1000009666.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016519/gcm_inventario/tazgg3umbdx0wcebgabt.jpg",
+    "https://i.ibb.co/hJhXJm3w/1000213303.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016133/gcm_inventario/wqiuj0tfxcmtwbthtxeh.jpg",
+    "https://i.ibb.co/67ws1yVt/FB-IMG-1796966676349.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016458/gcm_inventario/zu7ev5nkz6r77grsaeop.jpg",
+    "https://i.ibb.co/SXSyfLzr/FB-IMG-1796966681717.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016477/gcm_inventario/krm1562838exdnv2fqkc.jpg",
+    "https://i.ibb.co/LD8PHRg5/FB-IMG-1796968211903.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016524/gcm_inventario/tgm3a97smrlkfbkruecq.jpg",
+    "https://i.ibb.co/PsRnPP7Y/file-0000000004e481f98445984a19d4468d.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016670/gcm_inventario/vvwpulcj16qskex8yf9w.png",
+    "https://i.ibb.co/3y51k20v/FB-IMG-1796968765756.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015945/gcm_inventario/wltpwnmqlwtxrtldkfav.jpg",
+    "https://i.ibb.co/r2BzX66H/FB-IMG-1796968213203.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016524/gcm_inventario/z6vthfphe7pmevarc2f3.jpg",
+    "https://i.ibb.co/PsJ6BZCx/1000227276.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015950/gcm_inventario/ujnhhfxampkjb1dus2tz.jpg",
+    "https://i.ibb.co/C3gPxrSv/FB-IMG-1796968993700.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016561/gcm_inventario/zc4vukqimxi2f1ldtjt2.jpg",
+    "https://i.ibb.co/dsSRvQpQ/file-00000000d44481f9a1267356a69ed86d.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016494/gcm_inventario/db3b9o80lbwsqgkn6eqo.png",
+    "https://i.ibb.co/TMSh1qTd/FB-IMG-1796968206027.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016520/gcm_inventario/f3jqedhkcdafmubeioor.jpg",
+    "https://i.ibb.co/rRtRwKFJ/FB-IMG-1796968232128.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016532/gcm_inventario/p1fmvbn0mpi4c6xglawr.jpg",
+    "https://i.ibb.co/1YGgP81W/FB-IMG-1796969030080.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/aizfd6nqtgummnyceqnl.jpg",
+    "https://i.ibb.co/chXDLmnQ/FB-IMG-1796968228595.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/yqistyewhofrwlvar7bb.jpg",
+    "https://i.ibb.co/0zZ3FwW/FB-IMG-1796966087344.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/zeb6bahk2avtogmqyyp0.jpg",
+    "https://i.ibb.co/20jXn7HH/FB-IMG-1796968762885.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015942/gcm_inventario/noxxemuejne3slvseigr.jpg",
+    "https://i.ibb.co/dwywy0W6/1000009727.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016696/gcm_inventario/pw2qxlms9tvvqumj49v7.jpg",
+    "https://i.ibb.co/F4DS26rT/FB-IMG-1796968235141.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016533/gcm_inventario/evmd4o0ixoxswowda5xm.jpg",
+    "https://i.ibb.co/kVt2w6kQ/file-00000000d0e881f98ae3efd0b5983b73.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015936/gcm_inventario/kxtdw7pv0kcfwxu6t8p9.jpg",
+    "https://i.ibb.co/KcqxWDrG/FB-IMG-1796966670058.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016456/gcm_inventario/o5pmmuej4mjfcpxaqywy.jpg",
+    "https://i.ibb.co/C3t70559/FB-IMG-1796968998975.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016561/gcm_inventario/vkqccrhoplov9wltp3hy.jpg",
+    "https://i.ibb.co/RfnsCL1/file-00000000a48481f9b020db10c2f69292.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016749/gcm_inventario/omgs47lcrnao9nm3zbly.png",
+    "https://i.ibb.co/GfLDgP2s/FB-IMG-1796969009025.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016566/gcm_inventario/umxbugfj623bnqfyaal9.jpg",
+    "https://i.ibb.co/fVyrNCRq/1000227288.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016133/gcm_inventario/i29ixdiw2ebouhauodmm.jpg",
+    "https://i.ibb.co/C3tDq7P6/1000213255.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016448/gcm_inventario/mx0mrtffatp40zu8vfjb.jpg",
+    "https://i.ibb.co/5X8hW376/FB-IMG-1796968750154.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015936/gcm_inventario/bvenzs0yhunmvnxft3fh.jpg",
+    "https://i.ibb.co/mVYmsj4K/1000201128.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016532/gcm_inventario/rlototcatnqfqhuafkry.jpg",
+    "https://i.ibb.co/Q77WXbVF/lv-0-20260429131843.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016680/gcm_inventario/ocpdflz7syhzohshitpb.jpg",
+    "https://i.ibb.co/QvjwRsdn/FB-IMG-1796968760013.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015942/gcm_inventario/apwk8gj5pwyr2fklxtov.jpg",
+    "https://i.ibb.co/B2SNx7Gp/FB-IMG-1796969023768.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016566/gcm_inventario/yj9xioxdy3sc7bhcdntr.jpg",
+    "https://i.ibb.co/dCn8K8s/FB-IMG-1796966680318.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016477/gcm_inventario/lfymfgliqp6ipbzkmtjy.jpg",
+    "https://i.ibb.co/VphtkMsb/FB-IMG-1796968210501.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016519/gcm_inventario/ghkqvusbcbkkmg8ysvau.jpg",
+    "https://i.ibb.co/rfKW3McL/FB-IMG-1796968217489.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/wyam9z0pd2noewlscuyu.jpg",
+    "https://i.ibb.co/5xt0PH63/FB-IMG-1796969015374.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016566/gcm_inventario/pyrpmslyt4xhraotwhcd.jpg",
+    "https://i.ibb.co/ZRH4YWvh/1000227277.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015949/gcm_inventario/smpc7jio08phjmccopaf.jpg",
+    "https://i.ibb.co/1Yc4kd6L/FB-IMG-1796968757335.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015939/gcm_inventario/ylecvdvoo2gdpzzsfatx.jpg",
+    "https://i.ibb.co/Y4Kf9Xdv/1000227286.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016065/gcm_inventario/ohowg5zzr4stdbz9apiz.jpg",
+    "https://i.ibb.co/wFxgqML5/1000009731.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016707/gcm_inventario/e3we4fijiqfmywycvkvq.jpg",
+    "https://i.ibb.co/s9kfm4bx/FB-IMG-1796968994943.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016562/gcm_inventario/qzwq55cqty5o5owuconf.jpg",
+    "https://i.ibb.co/8LJNhnqX/FB-IMG-1796966674819.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016456/gcm_inventario/ajvlwtl3chzfobn4seix.jpg",
+    "https://i.ibb.co/SwYD0xLs/FB-IMG-1796966661258.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016458/gcm_inventario/f7vfcvhai9aupso74chs.jpg",
+    "https://i.ibb.co/YFdRkV7T/FB-IMG-1796969028425.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016566/gcm_inventario/qn9bs2gmljrriatvsy0j.jpg",
+    "https://i.ibb.co/Hf7gt0K5/FB-IMG-1796968209312.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016520/gcm_inventario/k6hw9wa60jilmyfmcvg7.jpg",
+    "https://i.ibb.co/b5rwSgN6/FB-IMG-1796966678347.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016478/gcm_inventario/ggnyywccb0umffhis1c7.jpg",
+    "https://i.ibb.co/Nnpm0H90/FB-IMG-1796969024534.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/cgs4dt2k0mmjzzfy1971.jpg",
+    "https://i.ibb.co/WpGZLpJX/FB-IMG-1796968223026.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016523/gcm_inventario/jetrjfqvmgs05na4gvfs.jpg",
+    "https://i.ibb.co/60HJKrQX/FB-IMG-1796968751468.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015936/gcm_inventario/tzbz5kbn5ee7rqx043oz.jpg",
+    "https://i.ibb.co/4gTQ1WC7/FB-IMG-1796968233607.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016533/gcm_inventario/v6ti4vd5zv04ic3bpy08.jpg",
+    "https://i.ibb.co/NbfWRHn/1000009738.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016706/gcm_inventario/zjvilms1fwcwwkztflkn.jpg",
+    "https://i.ibb.co/h1ttJVhy/FB-IMG-1796966090102.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016477/gcm_inventario/foophjv6maylwpctstmz.jpg",
+    "https://i.ibb.co/4w2HV1Fr/FB-IMG-1796968218786.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016523/gcm_inventario/svhbjilktahviuxk7aue.jpg",
+    "https://i.ibb.co/qFWrK7Fm/1000008728.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016604/gcm_inventario/fghp5tcwuoburilfdl4n.jpg",
+    "https://i.ibb.co/gF9SyXtw/1000227273.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015945/gcm_inventario/sxandnaxhpxqvvlxjunf.jpg",
+    "https://i.ibb.co/Zp9tLNh1/1000227275.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015949/gcm_inventario/qr5e1dgkysmnmfxrybtl.jpg",
+    "https://i.ibb.co/xShf696x/FB-IMG-1796966686385.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/ezwmczu0jkupljrqqqq1.jpg",
+    "https://i.ibb.co/N2tFY89Q/FB-IMG-1796968758662.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015942/gcm_inventario/hwiwh025ckjf1vmukfs4.jpg",
+    "https://i.ibb.co/JW0whpMs/FB-IMG-1796969013815.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/aaw8sst5fsj6vsvx9cim.jpg",
+    "https://i.ibb.co/HTLxVYxj/FB-IMG-1796968752962.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015939/gcm_inventario/rkqlasukvs67ei9zocub.jpg",
+    "https://i.ibb.co/ynB4BzP1/FB-IMG-1796966683142.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/pg0ifu054qk9afz069jn.jpg",
+    "https://i.ibb.co/QFMpbYmR/file-00000000e40081f99382eef9a5d2074a.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016521/gcm_inventario/tmok2fw2h2nephz4p3mf.jpg",
+    "https://i.ibb.co/RkcR3d7C/1000227282.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016065/gcm_inventario/dowb5oegelbw2hicgrir.jpg",
+    "https://i.ibb.co/1GFdTCJG/FB-IMG-1796968746933.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015936/gcm_inventario/tvrk1dbemo2giqkvllvz.jpg",
+    "https://i.ibb.co/CsT5vJ8f/FB-IMG-1796963876004.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016657/gcm_inventario/ggusjocfpwgymcfu3318.jpg",
+    "https://i.ibb.co/cS5ygydY/FB-IMG-1796968215700.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016524/gcm_inventario/zlqj3dau7dk9g6y8ehfz.jpg",
+    "https://i.ibb.co/1t15HybR/FB-IMG-1796968755882.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015940/gcm_inventario/gwzds53tbklalfadu60c.jpg",
+    "https://i.ibb.co/84DpqJP5/1000009724.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016696/gcm_inventario/ikohw1jf1yfxia6bc14o.jpg",
+    "https://i.ibb.co/0jKLkgCH/FB-IMG-1796969011511.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016566/gcm_inventario/xuswj43oyazrlcotp2uc.jpg",
+    "https://i.ibb.co/VcbHNKNC/FB-IMG-1796969005441.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016562/gcm_inventario/imjxqngtuqdlcdfvauzd.jpg",
+    "https://i.ibb.co/Xf15KprX/FB-IMG-1796966093215.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/qirh3qo9fpib9q8oeeie.jpg",
+    "https://i.ibb.co/XrZzJgTk/FB-IMG-1796969026533.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/qytnj9yl1l9748zkuw7n.jpg",
+    "https://i.ibb.co/zWpXRzK1/FB-IMG-1796969018418.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/dktgyij7ydlej9uzjkj8.jpg",
+    "https://i.ibb.co/RpjxhY8S/FB-IMG-1796969006944.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016567/gcm_inventario/x2zqsbpehvpdrhfi08fd.jpg",
+    "https://i.ibb.co/Kzj6hJCs/FB-IMG-1796968225729.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/u6l4yqnvsxyzqhdycxdk.jpg",
+    "https://i.ibb.co/j9bQYySH/1000009729.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016696/gcm_inventario/ji2gj2ow6ka5offsbviu.jpg",
+    "https://i.ibb.co/WvzMYfRL/lv-0-20261211001814.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016712/gcm_inventario/bfmo8qfchrbsgsxbi2on.jpg",
+    "https://i.ibb.co/zTD7dfjL/FB-IMG-1796968207804.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016519/gcm_inventario/qsgczporifhhmfvstguk.jpg",
+    "https://i.ibb.co/qFMSBW12/FB-IMG-1796966088751.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/uuppb1n04qo4yr8snthj.jpg",
+    "https://i.ibb.co/gMXYvP7Y/1000227307.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015948/gcm_inventario/csdd2qfbhuiltr97xy3g.jpg",
+    "https://i.ibb.co/xShYS1G6/1000227285.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016065/gcm_inventario/fkvs8eunhcbbnkbvu6iv.jpg",
+    "https://i.ibb.co/qMgJJCps/file-00000000873c81f98efc9cf0fa99e3b4.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016472/gcm_inventario/vyjxemu09u8ugmm2roak.png",
+    "https://i.ibb.co/Q3H9TCVZ/1000227283.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016065/gcm_inventario/qye4ecttnq4cwwgdwnno.jpg",
+    "https://i.ibb.co/gZX8bjg7/FB-IMG-1796966684708.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016478/gcm_inventario/cjueakpzah2zkvl6ucau.jpg",
+    "https://i.ibb.co/pB4ZRHy7/FB-IMG-1796965255491.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016734/gcm_inventario/syjzjbugamse71a2luty.jpg",
+    "https://i.ibb.co/GvP6yqk8/1000227274.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015949/gcm_inventario/mfw0dijrcowuabzyuc2u.jpg",
+    "https://i.ibb.co/nqZL57jK/FB-IMG-1796969022105.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016565/gcm_inventario/hxvuw4kpmprha58hbxtx.jpg",
+    "https://i.ibb.co/PZ1pqpzg/FB-IMG-1796966688476.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016476/gcm_inventario/yhvcuvrnzzcachshhkmb.jpg",
+    "https://i.ibb.co/LzSjPhZn/FB-IMG-1796966666649.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016456/gcm_inventario/jtfst13b9iaiwxiqkpaw.jpg",
+    "https://i.ibb.co/WTzVZLX/FB-IMG-1796965257026.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016737/gcm_inventario/rp50zyyxdfvdqdwgzcwk.jpg",
+    "https://i.ibb.co/sJVByj26/1000009761.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016544/gcm_inventario/pijfody1a5e0t2yzcyuk.jpg",
+    "https://i.ibb.co/KjVj6Hh1/file-000000008b3081f98c538d4f00ff32e9.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016561/gcm_inventario/htouf6kks2w8znweu0mk.jpg",
+    "https://i.ibb.co/FbdFbwNH/FB-IMG-1796968521696.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016723/gcm_inventario/phkitbkivy4g0nryd5cj.jpg",
+    "https://i.ibb.co/wZ9dkNzw/FB-IMG-1796963877279.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016658/gcm_inventario/fsmrzchifnnhtlovlv2s.jpg",
+    "https://i.ibb.co/1GJQhFhC/FB-IMG-1796968996812.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016559/gcm_inventario/ggwwmthidisbl6irissp.jpg",
+    "https://i.ibb.co/YMTvpzT/FB-IMG-1796968754605.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015939/gcm_inventario/ghlgst9gij5obm8lljgi.jpg",
+    "https://i.ibb.co/23CFftgF/FB-IMG-1796969002586.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016559/gcm_inventario/kjxkmnhcp91ixslu2pdf.jpg",
+    "https://i.ibb.co/Z6Yq6swY/1000009760.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016698/gcm_inventario/bsmptnqcgtbyw1pblpkr.jpg",
+    "https://i.ibb.co/twPkycJQ/file-00000000e7ec81f994e8ecccfca0c936.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016592/gcm_inventario/qskyefok2wf8tlndqrvw.png",
+    "https://i.ibb.co/zdJqs3P/FB-IMG-1796968224419.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/ffxv1iqmrcqosn4d8wma.jpg",
+    "https://i.ibb.co/mrFtzShj/FB-IMG-1796968522980.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016725/gcm_inventario/xo4d9wd78bycashvxdjj.jpg",
+    "https://i.ibb.co/tpW0v35z/FB-IMG-1796968220081.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/r2charsc5vfwpfdoigdw.jpg",
+    "https://i.ibb.co/Kp7xnJ3Y/FB-IMG-1796969000360.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016559/gcm_inventario/mzkt7x8kj8kuxtgtsunv.jpg",
+    "https://i.ibb.co/0jXwW2PQ/lv-0-20260416014122.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016640/gcm_inventario/lyux3zakwwios8ujrpsd.jpg",
+    "https://i.ibb.co/s9bYJH0b/FB-IMG-1796968767370.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015945/gcm_inventario/ux1zdy6srajq01yeyqd0.jpg",
+    "https://i.ibb.co/vCVnwtCv/1000009732.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016707/gcm_inventario/w4yqimhxthjeucpoq6ge.jpg",
+    "https://i.ibb.co/W4V2wH1f/FB-IMG-1796968227173.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016523/gcm_inventario/eg61ccxgmz5ualvqk5tq.jpg",
+    "https://i.ibb.co/6GK5nZk/FB-IMG-1796968221339.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016522/gcm_inventario/sxn3bycqrxt4ozz2hwfb.jpg",
+    "https://i.ibb.co/rR51YV8m/file-00000000009081f9987453cf5a9a6368.png": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016631/gcm_inventario/hcguewpnyi61t5ydeefk.png",
+    "https://i.ibb.co/gYkSp8h/1000009691.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016511/gcm_inventario/f3dcu2bwkflfviq75x6e.jpg",
+    "https://i.ibb.co/VYzpjnQJ/FB-IMG-1796968761796.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797015943/gcm_inventario/nzxyw9h7o6kmwcv1efih.jpg",
+    "https://i.ibb.co/5f4j22z/1000009734.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016707/gcm_inventario/vkirzby1jbgzjzfps45f.jpg",
+    "https://i.ibb.co/m5pWyKhF/FB-IMG-1796966668100.jpg": "https://res.cloudinary.com/rdo1rv9x/image/upload/v1797016461/gcm_inventario/gq7x1f53gqxa0df7flx3.jpg"
+  };
+
   function isPlaceholderUrl(url) {
     if (!url || typeof url !== 'string') return true;
     const trimmed = url.trim();
     if (!trimmed) return true;
     return /via\.placeholder\.com/i.test(trimmed);
+  }
+
+  function resolveMigratedUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    return CLOUDINARY_MIGRATED_MAP[trimmed] || trimmed;
+  }
+
+  function isCloudinaryUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    const resolved = resolveMigratedUrl(url);
+    return /res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(resolved);
   }
 
   function escapeXml(str) {
@@ -1773,13 +1903,13 @@
     const candidates = [];
 
     if (typeof safeCar.imageMain === 'string' && !isPlaceholderUrl(safeCar.imageMain)) {
-      candidates.push(safeCar.imageMain.trim());
+      candidates.push(resolveMigratedUrl(safeCar.imageMain));
     }
     if (Array.isArray(safeCar.images)) {
       for (let i = 0; i < safeCar.images.length; i++) {
         const u = safeCar.images[i];
         if (typeof u === 'string' && !isPlaceholderUrl(u)) {
-          candidates.push(u.trim());
+          candidates.push(resolveMigratedUrl(u));
         }
       }
     }
@@ -1812,15 +1942,24 @@
   }
 
   /**
-   * Devuelve la URL directa original (sin pasar por wsrv.nl ni proxies externos)
-   * para evitar bloqueos de ImgBB ("service unavailable") y compartir 100% de caché.
+   * Si la URL pertenece a Cloudinary CDN, genera transformación nativa ultrarrápida
+   * (f_auto = AVIF/WebP automático, q_auto, w_<ancho>, c_limit).
+   * Si aún es un link legacy de ImgBB, lo deja directo sin proxies intermedios.
    */
-  function optimizeUrl(rawUrl) {
+  function optimizeUrl(rawUrl, width) {
     if (!rawUrl || typeof rawUrl !== 'string') return getPlaceholderSvg();
-    const trimmed = rawUrl.trim();
-    if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
-    if (isPlaceholderUrl(trimmed)) return getPlaceholderSvg();
-    return trimmed;
+    const resolved = resolveMigratedUrl(rawUrl);
+    if (resolved.startsWith('data:') || resolved.startsWith('blob:')) return resolved;
+    if (isPlaceholderUrl(resolved)) return getPlaceholderSvg();
+
+    if (/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(resolved)) {
+      if (/\/image\/upload\/[^/]*f_auto/i.test(resolved)) return resolved;
+      const w = Number(width) > 0 ? Math.round(Number(width)) : 800;
+      const qToken = w >= 1100 ? 'q_auto:good' : 'q_auto';
+      return resolved.replace('/image/upload/', `/image/upload/f_auto,${qToken},w_${w},c_limit/`);
+    }
+
+    return resolved;
   }
 
   const loadedUrls = new Set();
@@ -1841,16 +1980,22 @@
   function handleError(imgEl) {
     if (!imgEl) return;
     const step = Number(imgEl.getAttribute('data-fallback-step') || '0');
-    const raw = imgEl.getAttribute('data-raw-src') || '';
+    const raw = resolveMigratedUrl(imgEl.getAttribute('data-raw-src') || '');
     const label = imgEl.getAttribute('alt') || '';
 
-    // Un reintento directo con pequeña pausa por si ImgBB tuvo hipo momentáneo
-    if (step === 0 && raw && !isPlaceholderUrl(raw)) {
+    // Si es una miniatura secundaria de galería cuyo servidor viejo de ImgBB está caído (503), ocultarla limpiamente
+    const thumbBox = imgEl.closest ? imgEl.closest('[data-thumb-idx]') : null;
+    if (thumbBox && thumbBox.getAttribute('data-thumb-trigger') !== '1') {
+      const idx = Number(thumbBox.getAttribute('data-thumb-idx') || '0');
+      if (idx > 0 && /ibb\.co/i.test(raw)) {
+        thumbBox.classList.add('hidden');
+        return;
+      }
+    }
+
+    if (step === 0 && raw && !isPlaceholderUrl(raw) && imgEl.src !== raw) {
       imgEl.setAttribute('data-fallback-step', '1');
-      setTimeout(() => {
-        const sep = raw.indexOf('?') === -1 ? '?' : '&';
-        imgEl.src = `${raw}${sep}_ retry=1`.replace(/\s+/g, '');
-      }, 450);
+      imgEl.src = raw;
       return;
     }
 
@@ -1859,19 +2004,21 @@
     imgEl.src = getPlaceholderSvg(label);
   }
 
-  function loadSingleDirect(rawUrl, label, isHighPriority) {
-    const cleanRaw = typeof rawUrl === 'string' ? rawUrl.trim() : '';
-    if (!cleanRaw || isPlaceholderUrl(cleanRaw)) {
+  function loadSingleDirect(rawUrl, width, label, isHighPriority) {
+    const resolvedRaw = resolveMigratedUrl(rawUrl);
+    if (!resolvedRaw || isPlaceholderUrl(resolvedRaw)) {
       return Promise.resolve(getPlaceholderSvg(label));
     }
-    if (cleanRaw.startsWith('data:') || cleanRaw.startsWith('blob:')) {
-      return Promise.resolve(cleanRaw);
+    if (resolvedRaw.startsWith('data:') || resolvedRaw.startsWith('blob:')) {
+      return Promise.resolve(resolvedRaw);
     }
-    if (loadedUrls.has(cleanRaw)) {
-      return Promise.resolve(cleanRaw);
+
+    const targetSrc = optimizeUrl(resolvedRaw, width || 1400);
+    if (loadedUrls.has(targetSrc)) {
+      return Promise.resolve(targetSrc);
     }
-    if (inFlightMap.has(cleanRaw)) {
-      return inFlightMap.get(cleanRaw);
+    if (inFlightMap.has(targetSrc)) {
+      return inFlightMap.get(targetSrc);
     }
 
     if (isHighPriority) {
@@ -1883,41 +2030,33 @@
         const probe = new Image();
         probe.decoding = 'async';
         probe.onload = () => {
-          markLoaded(cleanRaw);
+          markLoaded(srcToLoad);
           if (typeof probe.decode === 'function') {
-            probe.decode().then(() => resolve(cleanRaw)).catch(() => resolve(cleanRaw));
+            probe.decode().then(() => resolve(srcToLoad)).catch(() => resolve(srcToLoad));
           } else {
-            resolve(cleanRaw);
+            resolve(srcToLoad);
           }
         };
         probe.onerror = () => reject(new Error('img_error'));
         probe.src = srcToLoad;
       });
 
-    const p = attemptFetch(cleanRaw)
-      .catch(
-        () =>
-          new Promise((resolve, reject) => {
-            setTimeout(() => {
-              const sep = cleanRaw.indexOf('?') === -1 ? '?' : '&';
-              attemptFetch(`${cleanRaw}${sep}_r=1`).then(resolve).catch(reject);
-            }, 500);
-          })
-      )
+    const p = attemptFetch(targetSrc)
+      .catch(() => (targetSrc !== resolvedRaw ? attemptFetch(resolvedRaw) : Promise.reject(new Error('failed'))))
       .catch(() => getPlaceholderSvg(label))
       .finally(() => {
-        inFlightMap.delete(cleanRaw);
+        inFlightMap.delete(targetSrc);
         if (isHighPriority) {
           highPriorityActive = Math.max(0, highPriorityActive - 1);
           pumpThumbQueue();
         }
       });
 
-    inFlightMap.set(cleanRaw, p);
+    inFlightMap.set(targetSrc, p);
     return p;
   }
 
-  // Cola controlada de miniaturas: máx. 3 simultáneas a ImgBB para evitar saturación y bloqueos
+  // Cola controlada solo para links viejos de ImgBB que no estén en Cloudinary
   const MAX_CONCURRENT_THUMBS = 3;
   let activeThumbs = 0;
   let highPriorityActive = 0;
@@ -1928,10 +2067,7 @@
     while (activeThumbs < MAX_CONCURRENT_THUMBS && thumbQueue.length > 0) {
       const task = thumbQueue.shift();
       if (!task) continue;
-
-      if (task.imgEl && !task.imgEl.isConnected) {
-        continue;
-      }
+      if (task.imgEl && !task.imgEl.isConnected) continue;
 
       const raw = task.rawUrl;
       if (isLoaded(raw)) {
@@ -1940,9 +2076,16 @@
       }
 
       activeThumbs++;
-      loadSingleDirect(raw, task.label, false)
+      loadSingleDirect(raw, 280, task.label, false)
         .then((resolvedSrc) => {
           if (task.imgEl && task.imgEl.isConnected) {
+            if (resolvedSrc.startsWith('data:image/svg') && /ibb\.co/i.test(raw)) {
+              const box = task.imgEl.closest ? task.imgEl.closest('[data-thumb-idx]') : null;
+              if (box && box.getAttribute('data-thumb-trigger') !== '1' && Number(box.getAttribute('data-thumb-idx')) > 0) {
+                box.classList.add('hidden');
+                return;
+              }
+            }
             applyThumbResolved(task.imgEl, resolvedSrc);
           }
         })
@@ -1964,7 +2107,6 @@
 
   function hydrateThumbGrid(gridEl, label) {
     if (!gridEl) return;
-    // Limpiar tareas huérfanas de renders anteriores
     thumbQueue = thumbQueue.filter((t) => t.imgEl && t.imgEl.isConnected);
     const deferredImgs = gridEl.querySelectorAll('img[data-deferred-src]');
     deferredImgs.forEach((imgEl) => {
@@ -1988,13 +2130,16 @@
     }
   }
 
-  function preloadWithFallback(rawUrl, _width, _quality, label) {
-    return loadSingleDirect(rawUrl, label, true);
+  function preloadWithFallback(rawUrl, width, _quality, label) {
+    return loadSingleDirect(rawUrl, width || 1400, label, true);
   }
 
   root.GCMImage = {
     TRANSPARENT_PIXEL,
+    CLOUDINARY_MIGRATED_MAP,
     isPlaceholderUrl,
+    resolveMigratedUrl,
+    isCloudinaryUrl,
     escapeAttr,
     getPlaceholderSvg,
     getCarGallery,

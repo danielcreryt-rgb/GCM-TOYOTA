@@ -30,8 +30,10 @@ const saveText = document.getElementById('save-text');
 let currentVehicles = [];
 
 
-const _0x4f2a = atob('NDkzZDVmYjIyMjRjOTE0YzgwODZmYzgzZTcyYTc5MTI=');
-const IMGBB_API_KEY = _0x4f2a;
+// Configuración oficial de Cloudinary CDN (GCM Automotors)
+const CLOUDINARY_CLOUD_NAME = 'rdo1rv9x';
+const CLOUDINARY_UPLOAD_PRESET = 'gcm_autos';
+const CLOUDINARY_FOLDER = 'gcm_inventario';
 
 const ADMIN_PLACEHOLDER_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">' +
@@ -47,17 +49,29 @@ function isAdminPlaceholderUrl(url) {
     return !t || /via\.placeholder\.com/i.test(t);
 }
 
+function resolveAdminPhotoUrl(url, width = 300) {
+    if (isAdminPlaceholderUrl(url)) return '';
+    let resolved = url.trim();
+    if (window.GCMImage && typeof window.GCMImage.resolveMigratedUrl === 'function') {
+        resolved = window.GCMImage.resolveMigratedUrl(resolved);
+    }
+    if (window.GCMImage && typeof window.GCMImage.optimizeUrl === 'function') {
+        return window.GCMImage.optimizeUrl(resolved, width, 80);
+    }
+    return resolved;
+}
+
 /**
- * Comprime imágenes pesadas (ej. PNG/JPG de 3–10 MB) en el navegador antes de subirlas a ImgBB,
- * dejándolas nítidas en máx. 1600px (~180–260 KB JPEG) para que el catálogo vuele.
+ * Comprime imágenes muy pesadas (ej. PNG/JPG de 4–12 MB) en el navegador antes de subirlas a Cloudinary,
+ * dejándolas en alta definición (máx. 1800px) para que suban en un par de segundos.
  */
-function compressImageForUpload(file, maxDimension = 1600, quality = 0.84) {
+function compressImageForUpload(file, maxDimension = 1800, quality = 0.86) {
     return new Promise((resolve) => {
         if (!file || !file.type || !file.type.startsWith('image/')) {
             resolve(file);
             return;
         }
-        if ((file.type === 'image/jpeg' || file.type === 'image/webp') && file.size <= 280 * 1024) {
+        if ((file.type === 'image/jpeg' || file.type === 'image/webp') && file.size <= 350 * 1024) {
             resolve(file);
             return;
         }
@@ -114,20 +128,25 @@ function compressImageForUpload(file, maxDimension = 1600, quality = 0.84) {
     });
 }
 
-async function uploadSingleImageToImgBB(file) {
+async function uploadSingleImageToCloudinary(file) {
     const optimizedFile = await compressImageForUpload(file);
+    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
     const sendAttempt = async () => {
         const formData = new FormData();
-        formData.append('image', optimizedFile);
-        const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        formData.append('file', optimizedFile);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+        formData.append('folder', CLOUDINARY_FOLDER);
+
+        const response = await fetch(endpoint, {
             method: 'POST',
             body: formData
         });
         const data = await response.json();
-        if (data && data.success && data.data && data.data.url) {
-            return data.data.url;
+        if (response.ok && data && data.secure_url) {
+            return data.secure_url;
         }
-        throw new Error('Error al subir imagen a ImgBB');
+        console.error('Cloudinary Upload Error:', data);
+        throw new Error((data && data.error && data.error.message) || 'Error al subir imagen a Cloudinary');
     };
 
     try {
@@ -135,6 +154,60 @@ async function uploadSingleImageToImgBB(file) {
     } catch (firstErr) {
         return await sendAttempt();
     }
+}
+
+let hasSyncedFirestoreMigration = false;
+async function syncMigratedUrlsToFirestore(vehicles) {
+    if (hasSyncedFirestoreMigration || !window.GCMImage || typeof window.GCMImage.resolveMigratedUrl !== 'function') {
+        return false;
+    }
+    hasSyncedFirestoreMigration = true;
+    try {
+        const batch = db.batch();
+        let updatedDocs = 0;
+
+        vehicles.forEach((v) => {
+            if (!v || !v.id) return;
+            let changed = false;
+
+            const cleanMain = !isAdminPlaceholderUrl(v.imageMain) ? v.imageMain.trim() : '';
+            const mappedMain = cleanMain ? window.GCMImage.resolveMigratedUrl(cleanMain) : '';
+            if (mappedMain !== cleanMain) changed = true;
+
+            const rawArr = Array.isArray(v.images) ? v.images : [];
+            const mappedArr = [];
+            rawArr.forEach((u) => {
+                if (isAdminPlaceholderUrl(u)) {
+                    changed = true;
+                    return;
+                }
+                const cleanU = u.trim();
+                const mappedU = window.GCMImage.resolveMigratedUrl(cleanU);
+                if (mappedU !== cleanU) changed = true;
+                mappedArr.push(mappedU);
+            });
+
+            if (changed) {
+                const finalMain = mappedMain || mappedArr[0] || '';
+                batch.update(db.collection('inventory').doc(v.id), {
+                    imageMain: finalMain,
+                    images: mappedArr
+                });
+                v.imageMain = finalMain;
+                v.images = mappedArr;
+                updatedDocs++;
+            }
+        });
+
+        if (updatedDocs > 0) {
+            await batch.commit();
+            console.log(`GCM Cloudinary Sync: ${updatedDocs} vehículos actualizados permanentemente en Firestore.`);
+            return true;
+        }
+    } catch (err) {
+        console.warn('No se pudo sincronizar lote automático en Firestore:', err);
+    }
+    return false;
 }
 
 
@@ -194,7 +267,7 @@ window.renderCurrentImages = function() {
                 imgContainer.className = 'relative group aspect-video';
                 
                 const img = document.createElement('img');
-                img.src = url;
+                img.src = resolveAdminPhotoUrl(url, 320) || ADMIN_PLACEHOLDER_SVG;
                 img.loading = 'lazy';
                 img.decoding = 'async';
                 img.className = 'w-full h-full object-cover rounded-xl border border-zinc-200 shadow-sm opacity-80 group-hover:opacity-100 transition-opacity';
@@ -274,7 +347,7 @@ async function loadInventory() {
                 <td class="p-4 pl-6">
                     <div class="flex items-center gap-4">
                         <div class="w-16 h-12 rounded-lg bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
-                            <img src="${!isAdminPlaceholderUrl(data.imageMain) ? data.imageMain : (!isAdminPlaceholderUrl(data.images && data.images[0]) ? data.images[0] : ADMIN_PLACEHOLDER_SVG)}" loading="lazy" decoding="async" class="w-full h-full object-cover" alt="Car" onerror="this.onerror=null; this.src='${ADMIN_PLACEHOLDER_SVG}'">
+                            <img src="${resolveAdminPhotoUrl(data.imageMain, 200) || resolveAdminPhotoUrl(data.images && data.images[0], 200) || ADMIN_PLACEHOLDER_SVG}" loading="lazy" decoding="async" class="w-full h-full object-cover" alt="Car" onerror="this.onerror=null; this.src='${ADMIN_PLACEHOLDER_SVG}'">
                         </div>
                         <div>
                             <div class="font-bold text-sm text-zinc-900">${data.brand} ${data.model}</div>
@@ -306,6 +379,8 @@ async function loadInventory() {
             `;
             inventoryList.appendChild(tr);
         });
+
+        await syncMigratedUrlsToFirestore(currentVehicles);
     } catch (error) {
 
         inventoryList.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">Error al cargar datos. Verifica la conexión o las reglas de Firestore.</td></tr>`;
@@ -341,20 +416,20 @@ vehicleForm.addEventListener('submit', async (e) => {
             const loadingTextEl = document.getElementById('loading-text');
             let completedCount = 0;
             let nextIndex = 0;
-            const concurrency = Math.min(3, totalFiles);
+            const concurrency = Math.min(4, totalFiles);
 
             if (loadingTextEl) {
-                loadingTextEl.textContent = `Optimizando y subiendo fotos (0 de ${totalFiles})...`;
+                loadingTextEl.textContent = `Subiendo a Cloudinary CDN (0 de ${totalFiles})...`;
             }
 
             const runWorker = async () => {
                 while (nextIndex < totalFiles) {
                     const currentIdx = nextIndex++;
-                    const url = await uploadSingleImageToImgBB(files[currentIdx]);
+                    const url = await uploadSingleImageToCloudinary(files[currentIdx]);
                     uploadedUrls[currentIdx] = url;
                     completedCount++;
                     if (loadingTextEl) {
-                        loadingTextEl.textContent = `Optimizando y subiendo fotos (${completedCount} de ${totalFiles})...`;
+                        loadingTextEl.textContent = `Subiendo a Cloudinary CDN (${completedCount} de ${totalFiles})...`;
                     }
                 }
             };
@@ -465,8 +540,13 @@ window.editVehicle = (id) => {
 
     if (imageFileInput) imageFileInput.value = '';
     
-    let editImages = vehicle.images || [];
-    if(editImages.length === 0 && vehicle.imageMain) editImages = [vehicle.imageMain];
+    let editImages = (vehicle.images || [])
+        .filter(u => !isAdminPlaceholderUrl(u))
+        .map(u => (window.GCMImage && window.GCMImage.resolveMigratedUrl) ? window.GCMImage.resolveMigratedUrl(u) : u);
+    if (editImages.length === 0 && !isAdminPlaceholderUrl(vehicle.imageMain)) {
+        const mainResolved = (window.GCMImage && window.GCMImage.resolveMigratedUrl) ? window.GCMImage.resolveMigratedUrl(vehicle.imageMain) : vehicle.imageMain;
+        editImages = [mainResolved];
+    }
     
     if (currentImagesJson) currentImagesJson.value = JSON.stringify(editImages);
     if (window.renderCurrentImages) window.renderCurrentImages();
