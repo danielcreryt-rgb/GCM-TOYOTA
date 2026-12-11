@@ -427,7 +427,7 @@
                         ¿Quieres saber exactamente cuánto pagarías al mes?
                     </h2>
                     <p class="text-zinc-300 text-sm md:text-base max-w-2xl leading-relaxed">
-                        Compara planes entre <strong class="text-white">BBVA (14.99%)</strong> y <strong class="text-white">Scotiabank (13.99%)</strong> en nuestro simulador interactivo, o pregunta por nuestras opciones de crédito con <strong class="text-white">CrediGO</strong> y <strong class="text-white">Caja Hipódromo (Auto Hipódromo)</strong>. Ajusta tu enganche desde el 20% y consulta tu tabla de amortización al instante.
+                        Compara planes entre <strong class="text-white">BBVA (17.99% · Preferencial 12.99%)</strong> y <strong class="text-white">Scotiabank (13.99% · 11.99% con 40% eng.)</strong> en nuestro simulador interactivo, o pregunta por nuestras opciones de crédito con <strong class="text-white">CrediGO</strong> y <strong class="text-white">Caja Hipódromo (Auto Hipódromo)</strong>. Ajusta tu enganche desde el 20% y consulta tu tabla de amortización al instante.
                     </p>
                 </div>
                 <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-end">
@@ -754,12 +754,18 @@
                     const kmText = formatKm(car.km ?? car.mileage);
                     const transText = (car.transmission && car.transmission !== 'N/A') ? car.transmission : null;
                     const monthlyEst = getEstimatedMonthly(car);
-                    const imgSrc = (car.images && car.images[0]) ? car.images[0] : (car.imageMain || '');
+                    const gallery = window.GCMImage
+                        ? window.GCMImage.getCarGallery(car)
+                        : { urls: [(car.imageMain || (car.images && car.images[0]) || '')] };
+                    const rawImg = gallery.urls[0] || '';
+                    const imgSrc = window.GCMImage ? window.GCMImage.optimizeUrl(rawImg, 680, 80) : rawImg;
+                    const safeRaw = window.GCMImage ? window.GCMImage.escapeAttr(rawImg) : rawImg;
+                    const safeAlt = window.GCMImage ? window.GCMImage.escapeAttr(`${car.brand || ''} ${car.model || ''} ${car.year || ''}`.trim()) : `${car.brand || ''} ${car.model || ''}`;
 
                     return `
                     <article class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-zinc-200/80 shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col" onclick="window.location.href='detalle.html?id=${car.id}'">
                         <div class="relative overflow-hidden bg-zinc-100 aspect-[16/10]">
-                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" src="${imgSrc}" alt="${car.brand || ''} ${car.model || ''}" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x500?text=GCM+Automotors';">
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async" data-raw-src="${safeRaw}" src="${imgSrc}" alt="${safeAlt}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
                             <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                             <div class="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
                                 ${car.oldPrice ? `<span class="bg-[#FF5722] text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest shadow-md">Precio Especial</span>` : ''}

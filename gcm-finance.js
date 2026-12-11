@@ -4,7 +4,7 @@
  *
  * Motor centralizado con reglas específicas por banco basadas en cotizaciones reales de GCM Automotors:
  *
- * 1. BBVA (Tasa pública fija 14.99% anual):
+ * 1. BBVA (Tasa pública fija 17.99% anual · Tasa preferencial 12.99%):
  *    - Comisión por apertura: 3% + IVA (16%) sobre el monto inicial financiado, pagada de contado.
  *    - Seguro de vida: $5,000 MXN financiado una sola vez al inicio.
  *    - Seguro del auto: financiado al inicio y renovado anualmente (meses 13, 25, 37, 49).
@@ -15,7 +15,7 @@
  *      B) Seguro anual del auto, amortizado durante su periodo anual de 12 meses (o meses restantes).
  *    - Cada mes: interesAutoVida + interesSeguro + IVA de intereses (16%).
  *
- * 2. Scotiabank (Tasa pública fija 13.99% anual):
+ * 2. Scotiabank (Tasa pública fija 13.99% anual · 11.99% con 40% de enganche):
  *    - Comisión por contratación: 2.5% + IVA (16%) sobre monto inicial financiado (P).
  *    - Seguro de vida con desempleo: $1,700 MXN (inicial y en cada renovación anual).
  *    - Costo de administración: $696 MXN (inicial y en cada renovación anual).
@@ -78,7 +78,8 @@
         name: 'BBVA',
         fullName: 'BBVA México',
         badge: 'Tasa Fija Anual',
-        annualRate: 14.99,
+        annualRate: 17.99,
+        preferentialInfoRate: 12.99, // Tasa preferencial informativa BBVA (12.99%)
         openingFeePct: 0.03, // 3% comisión por apertura
         openingFeeVatPct: 0.16, // + IVA (16%)
         interestVatPct: 0.16, // IVA de los intereses (16%)
@@ -97,7 +98,7 @@
         fullName: 'Scotiabank Inverlat',
         badge: 'Tasa Preferencial',
         annualRate: 13.99,
-        preferentialRate40Pct: 11.0, // Con 40% o más de enganche baja a 11%
+        preferentialRate40Pct: 11.99, // Con 40% o más de enganche baja a 11.99%
         preferentialMinDownPaymentPct: 40,
         openingFeePct: 0.025, // 2.5% comisión por apertura
         openingFeeVatPct: 0.16, // + IVA (16%)
@@ -462,7 +463,7 @@
     const includeWarranty =
       bankConfig.id === 'scotiabank' && bankConfig.warrantyAvailable ? requestedWarranty : false;
 
-    // 6. Tasa anual (en Scotiabank, con 40% o más de enganche baja automáticamente a 11.00%)
+    // 6. Tasa anual (en Scotiabank, con 40% o más de enganche baja automáticamente a 11.99%)
     const annualRateOverride = Number(input.annualRateOverride ?? input.tasaAnualOverride);
     let defaultBankRate = Number(bankConfig.annualRate);
     if (
@@ -1692,3 +1693,217 @@
     runValidationSuite
   };
 });
+
+/**
+ * ============================================================================
+ * GCM AUTOMOTORS — MOTOR COMPARTIDO DE OPTIMIZACIÓN Y RESPALDO DE IMÁGENES
+ * ============================================================================
+ * - Acelera fotos pesadas de ImgBB (PNG/JPG de 2–4 MB -> WebP de ~120 KB vía CDN)
+ *   sin tocar ni requerir resubir ninguna foto existente en Firebase Firestore.
+ * - Unifica la foto de portada (priorizando `imageMain` igual que el Panel Admin).
+ * - Respaldo automático en cascada: CDN WebP -> URL original directa -> SVG GCM.
+ */
+(function initGCMImageEngine(root) {
+  if (!root || root.GCMImage) return;
+
+  function isPlaceholderUrl(url) {
+    if (!url || typeof url !== 'string') return true;
+    const trimmed = url.trim();
+    if (!trimmed) return true;
+    return /via\.placeholder\.com/i.test(trimmed);
+  }
+
+  function escapeXml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return escapeXml(str);
+  }
+
+  function getPlaceholderSvg(label) {
+    const cleanLabel = String(label || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 38);
+    const subtitle = cleanLabel ? escapeXml(cleanLabel.toUpperCase()) : 'SEMINUEVOS CERTIFICADOS';
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">` +
+      `<defs>` +
+      `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">` +
+      `<stop offset="0%" stop-color="#18181b"/>` +
+      `<stop offset="100%" stop-color="#27272a"/>` +
+      `</linearGradient>` +
+      `<radialGradient id="glow" cx="50%" cy="42%" r="52%">` +
+      `<stop offset="0%" stop-color="#ff5722" stop-opacity="0.22"/>` +
+      `<stop offset="100%" stop-color="#ff5722" stop-opacity="0"/>` +
+      `</radialGradient>` +
+      `</defs>` +
+      `<rect width="800" height="500" fill="url(#bg)"/>` +
+      `<rect width="800" height="500" fill="url(#glow)"/>` +
+      `<g transform="translate(400,210)" fill="none" stroke="#ff5722" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">` +
+      `<rect x="-46" y="-32" width="92" height="64" rx="14" fill="#ff5722" fill-opacity="0.1" stroke="#ff5722" stroke-width="2.5"/>` +
+      `<path d="M-24 8 L-16 -10 L16 -10 L24 8 Z"/>` +
+      `<rect x="-30" y="8" width="60" height="14" rx="4"/>` +
+      `<circle cx="-18" cy="22" r="5" fill="#18181b"/>` +
+      `<circle cx="18" cy="22" r="5" fill="#18181b"/>` +
+      `</g>` +
+      `<text x="400" y="292" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="#ffffff">GCM <tspan fill="#ff5722">AUTOMOTORS</tspan></text>` +
+      `<text x="400" y="322" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700" letter-spacing="2.2" fill="#a1a1aa">${subtitle}</text>` +
+      `<rect x="302" y="344" width="196" height="28" rx="14" fill="#ff5722" fill-opacity="0.14" stroke="#ff5722" stroke-opacity="0.4"/>` +
+      `<text x="400" y="362" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#ffedd5">FOTOS PRÓXIMAMENTE</text>` +
+      `</svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function getCarGallery(car) {
+    const safeCar = car || {};
+    const title = [safeCar.brand, safeCar.model, safeCar.year].filter(Boolean).join(' ').trim();
+    const candidates = [];
+
+    if (typeof safeCar.imageMain === 'string' && !isPlaceholderUrl(safeCar.imageMain)) {
+      candidates.push(safeCar.imageMain.trim());
+    }
+    if (Array.isArray(safeCar.images)) {
+      for (let i = 0; i < safeCar.images.length; i++) {
+        const u = safeCar.images[i];
+        if (typeof u === 'string' && !isPlaceholderUrl(u)) {
+          candidates.push(u.trim());
+        }
+      }
+    }
+
+    const seen = new Set();
+    const uniqueReal = [];
+    for (let i = 0; i < candidates.length; i++) {
+      const url = candidates[i];
+      if (!seen.has(url)) {
+        seen.add(url);
+        uniqueReal.push(url);
+      }
+    }
+
+    if (uniqueReal.length === 0) {
+      return {
+        urls: [getPlaceholderSvg(title)],
+        realCount: 0,
+        hasRealPhotos: false,
+        coverRaw: ''
+      };
+    }
+
+    return {
+      urls: uniqueReal,
+      realCount: uniqueReal.length,
+      hasRealPhotos: true,
+      coverRaw: uniqueReal[0]
+    };
+  }
+
+  function optimizeUrl(rawUrl, width, quality) {
+    if (!rawUrl || typeof rawUrl !== 'string') return getPlaceholderSvg();
+    const trimmed = rawUrl.trim();
+    if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+    if (isPlaceholderUrl(trimmed)) return getPlaceholderSvg();
+    if (!/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/wsrv\.nl/i.test(trimmed)) return trimmed;
+
+    const w = Number(width) > 0 ? Math.round(Number(width)) : 800;
+    const q = Number(quality) > 0 ? Math.round(Number(quality)) : 82;
+    return `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&w=${w}&q=${q}&output=webp&we=1`;
+  }
+
+  function handleError(imgEl) {
+    if (!imgEl) return;
+    const step = Number(imgEl.getAttribute('data-fallback-step') || '0');
+    const raw = imgEl.getAttribute('data-raw-src') || '';
+    const label = imgEl.getAttribute('alt') || '';
+
+    if (step === 0 && raw && !isPlaceholderUrl(raw) && imgEl.src !== raw) {
+      imgEl.setAttribute('data-fallback-step', '1');
+      imgEl.src = raw;
+      return;
+    }
+
+    imgEl.onerror = null;
+    imgEl.setAttribute('data-fallback-step', '2');
+    imgEl.src = getPlaceholderSvg(label);
+  }
+
+  const preloadCache = new Map();
+
+  function preloadWithFallback(rawUrl, width, quality, label, timeoutMs) {
+    const cleanRaw = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+    if (!cleanRaw || isPlaceholderUrl(cleanRaw)) {
+      return Promise.resolve(getPlaceholderSvg(label));
+    }
+    if (cleanRaw.startsWith('data:') || cleanRaw.startsWith('blob:')) {
+      return Promise.resolve(cleanRaw);
+    }
+
+    const cacheKey = `${cleanRaw}|${width || 1280}`;
+    if (preloadCache.has(cacheKey)) {
+      return preloadCache.get(cacheKey);
+    }
+
+    const maxWait = Number(timeoutMs) > 0 ? Number(timeoutMs) : 9000;
+    const optimized = optimizeUrl(cleanRaw, width || 1280, quality || 84);
+
+    const tryLoad = (srcToLoad, waitMs) =>
+      new Promise((resolve, reject) => {
+        const probe = new Image();
+        let finished = false;
+        const timer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          probe.onload = null;
+          probe.onerror = null;
+          reject(new Error('timeout'));
+        }, waitMs);
+
+        probe.decoding = 'async';
+        probe.onload = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          if (typeof probe.decode === 'function') {
+            probe.decode().then(() => resolve(srcToLoad)).catch(() => resolve(srcToLoad));
+          } else {
+            resolve(srcToLoad);
+          }
+        };
+        probe.onerror = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          reject(new Error('error'));
+        };
+        probe.src = srcToLoad;
+      });
+
+    const promise = tryLoad(optimized, maxWait)
+      .catch(() => (optimized !== cleanRaw ? tryLoad(cleanRaw, maxWait) : Promise.reject(new Error('failed'))))
+      .catch(() => {
+        preloadCache.delete(cacheKey);
+        return getPlaceholderSvg(label);
+      });
+
+    preloadCache.set(cacheKey, promise);
+    return promise;
+  }
+
+  root.GCMImage = {
+    isPlaceholderUrl,
+    escapeAttr,
+    getPlaceholderSvg,
+    getCarGallery,
+    optimizeUrl,
+    handleError,
+    preloadWithFallback
+  };
+})(typeof window !== 'undefined' ? window : this);

@@ -33,6 +33,110 @@ let currentVehicles = [];
 const _0x4f2a = atob('NDkzZDVmYjIyMjRjOTE0YzgwODZmYzgzZTcyYTc5MTI=');
 const IMGBB_API_KEY = _0x4f2a;
 
+const ADMIN_PLACEHOLDER_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">' +
+    '<rect width="320" height="200" fill="#18181b"/>' +
+    '<text x="160" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="1.5" fill="#ffffff">GCM <tspan fill="#ff5722">AUTOMOTORS</tspan></text>' +
+    '<text x="160" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#a1a1aa">SIN FOTO</text>' +
+    '</svg>'
+);
+
+function isAdminPlaceholderUrl(url) {
+    if (!url || typeof url !== 'string') return true;
+    const t = url.trim();
+    return !t || /via\.placeholder\.com/i.test(t);
+}
+
+/**
+ * Comprime imágenes pesadas (ej. PNG/JPG de 3–10 MB) en el navegador antes de subirlas a ImgBB,
+ * dejándolas nítidas en máx. 1600px (~180–260 KB JPEG) para que el catálogo vuele.
+ */
+function compressImageForUpload(file, maxDimension = 1600, quality = 0.84) {
+    return new Promise((resolve) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+            resolve(file);
+            return;
+        }
+        if ((file.type === 'image/jpeg' || file.type === 'image/webp') && file.size <= 280 * 1024) {
+            resolve(file);
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            try {
+                let { width, height } = img;
+                if (!width || !height) {
+                    resolve(file);
+                    return;
+                }
+                if (width > maxDimension || height > maxDimension) {
+                    const scale = Math.min(maxDimension / width, maxDimension / height);
+                    width = Math.round(width * scale);
+                    height = Math.round(height * scale);
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    resolve(file);
+                    return;
+                }
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size >= file.size) {
+                        resolve(file);
+                        return;
+                    }
+                    const baseName = (file.name || 'vehiculo').replace(/\.[^/.]+$/, '');
+                    const optimizedFile = new File([blob], `${baseName}.jpg`, {
+                        type: 'image/jpeg',
+                        lastModified: Date.now()
+                    });
+                    resolve(optimizedFile);
+                }, 'image/jpeg', quality);
+            } catch (err) {
+                resolve(file);
+            }
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(file);
+        };
+        img.src = objectUrl;
+    });
+}
+
+async function uploadSingleImageToImgBB(file) {
+    const optimizedFile = await compressImageForUpload(file);
+    const sendAttempt = async () => {
+        const formData = new FormData();
+        formData.append('image', optimizedFile);
+        const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+            method: 'POST',
+            body: formData
+        });
+        const data = await response.json();
+        if (data && data.success && data.data && data.data.url) {
+            return data.data.url;
+        }
+        throw new Error('Error al subir imagen a ImgBB');
+    };
+
+    try {
+        return await sendAttempt();
+    } catch (firstErr) {
+        return await sendAttempt();
+    }
+}
+
 
 const imageFileInput = document.getElementById('image-file');
 const previewGrid = document.getElementById('preview-grid');
@@ -83,7 +187,7 @@ window.renderCurrentImages = function() {
     if (!previewGrid) return;
     previewGrid.innerHTML = '';
     try {
-        const urls = JSON.parse(currentImagesJson.value || '[]');
+        const urls = JSON.parse(currentImagesJson.value || '[]').filter(u => !isAdminPlaceholderUrl(u));
         if (urls.length > 0) {
             urls.forEach(url => {
                 const imgContainer = document.createElement('div');
@@ -91,8 +195,10 @@ window.renderCurrentImages = function() {
                 
                 const img = document.createElement('img');
                 img.src = url;
+                img.loading = 'lazy';
+                img.decoding = 'async';
                 img.className = 'w-full h-full object-cover rounded-xl border border-zinc-200 shadow-sm opacity-80 group-hover:opacity-100 transition-opacity';
-                img.onerror = () => { img.src = 'https://via.placeholder.com/400x300?text=Error+Imagen'; };
+                img.onerror = () => { img.onerror = null; img.src = ADMIN_PLACEHOLDER_SVG; };
                 
                 imgContainer.appendChild(img);
                 previewGrid.appendChild(imgContainer);
@@ -168,7 +274,7 @@ async function loadInventory() {
                 <td class="p-4 pl-6">
                     <div class="flex items-center gap-4">
                         <div class="w-16 h-12 rounded-lg bg-zinc-200 overflow-hidden shrink-0 flex items-center justify-center">
-                            <img src="${data.imageMain || 'https://via.placeholder.com/150?text=Sin+Foto'}" class="w-full h-full object-cover" alt="Car" onerror="this.src='https://via.placeholder.com/150?text=Error'">
+                            <img src="${!isAdminPlaceholderUrl(data.imageMain) ? data.imageMain : (!isAdminPlaceholderUrl(data.images && data.images[0]) ? data.images[0] : ADMIN_PLACEHOLDER_SVG)}" loading="lazy" decoding="async" class="w-full h-full object-cover" alt="Car" onerror="this.onerror=null; this.src='${ADMIN_PLACEHOLDER_SVG}'">
                         </div>
                         <div>
                             <div class="font-bold text-sm text-zinc-900">${data.brand} ${data.model}</div>
@@ -230,36 +336,40 @@ vehicleForm.addEventListener('submit', async (e) => {
     try {
 
         if (files && files.length > 0) {
-            const uploadedUrls = [];
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                document.getElementById('loading-text').textContent = `Subiendo foto ${i + 1} de ${files.length}...`;
-                
-                const formData = new FormData();
-                formData.append('image', file);
-                
-                const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const data = await response.json();
-                if (data.success) {
-                    // Usamos 'url' que es el link directo. 'display_url' es otro backup bueno.
-                    uploadedUrls.push(data.data.url);
-                } else {
-                    console.error("ImgBB Error:", data);
-                    throw new Error("Error al subir imagen a ImgBB");
-                }
+            const totalFiles = files.length;
+            const uploadedUrls = new Array(totalFiles);
+            const loadingTextEl = document.getElementById('loading-text');
+            let completedCount = 0;
+            let nextIndex = 0;
+            const concurrency = Math.min(3, totalFiles);
+
+            if (loadingTextEl) {
+                loadingTextEl.textContent = `Optimizando y subiendo fotos (0 de ${totalFiles})...`;
             }
+
+            const runWorker = async () => {
+                while (nextIndex < totalFiles) {
+                    const currentIdx = nextIndex++;
+                    const url = await uploadSingleImageToImgBB(files[currentIdx]);
+                    uploadedUrls[currentIdx] = url;
+                    completedCount++;
+                    if (loadingTextEl) {
+                        loadingTextEl.textContent = `Optimizando y subiendo fotos (${completedCount} de ${totalFiles})...`;
+                    }
+                }
+            };
+
+            const workers = [];
+            for (let w = 0; w < concurrency; w++) {
+                workers.push(runWorker());
+            }
+            await Promise.all(workers);
+
             // Si el usuario subió fotos nuevas, reemplazamos las anteriores (comportamiento actual)
-            // Si quieres que se sumen, usarías finalImageUrls.push(...uploadedUrls)
             finalImageUrls = uploadedUrls;
         }
         
-        if (finalImageUrls.length === 0) {
-            finalImageUrls = ["https://via.placeholder.com/800x600?text=Sin+Foto"];
-        }
+        finalImageUrls = (finalImageUrls || []).filter(u => !isAdminPlaceholderUrl(u));
         
         saveText.textContent = "Guardando info...";
 
@@ -280,7 +390,7 @@ vehicleForm.addEventListener('submit', async (e) => {
             isActive: document.getElementById('is-active').checked,
             isOffer: document.getElementById('is-offer').checked,
             cashOnly: document.getElementById('is-cash-only') ? document.getElementById('is-cash-only').checked : false,
-            imageMain: finalImageUrls[0],
+            imageMain: finalImageUrls[0] || '',
             images: finalImageUrls,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         };

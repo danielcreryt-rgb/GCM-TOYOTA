@@ -159,12 +159,12 @@
         btn.classList.toggle('active', bId === state.bank);
       });
 
-      // 3. Tasa anual correspondiente (Scotiabank baja al 11.00% con >= 40% de enganche)
+      // 3. Tasa anual correspondiente (Scotiabank baja al 11.99% con >= 40% de enganche)
       if (rateEl) {
         rateEl.textContent = `${result.bank.annualRate.toFixed(2)}%`;
       }
       if (scotiaRateEl) {
-        scotiaRateEl.textContent = result.downPayment.percentage >= 40 ? '11.00%' : '13.99%';
+        scotiaRateEl.textContent = result.downPayment.percentage >= 40 ? '11.99%' : '13.99%';
       }
       if (bankNameEl) {
         bankNameEl.textContent = result.bank.name;
@@ -862,8 +862,20 @@
       els.vehicleBanner.classList.toggle('hidden', !isVehicleMode);
       if (isVehicleMode) {
         const car = state.vehicleDoc;
-        const imgUrl = (car.images && car.images[0]) || car.imageMain || 'portada_financiamiento.jpeg';
-        if (els.vehicleImg) els.vehicleImg.src = imgUrl;
+        const gallery = window.GCMImage
+          ? window.GCMImage.getCarGallery(car)
+          : { urls: [(car.imageMain || (car.images && car.images[0]) || 'portada_financiamiento.jpeg')] };
+        const rawCover = gallery.urls[0] || 'portada_financiamiento.jpeg';
+        const imgUrl = window.GCMImage ? window.GCMImage.optimizeUrl(rawCover, 480, 80) : rawCover;
+        if (els.vehicleImg) {
+          els.vehicleImg.alt = `${car.brand || ''} ${car.model || ''} ${car.year || ''}`.trim();
+          els.vehicleImg.setAttribute('data-raw-src', rawCover);
+          els.vehicleImg.setAttribute('data-fallback-step', '0');
+          els.vehicleImg.onerror = function () {
+            if (window.GCMImage) window.GCMImage.handleError(this);
+          };
+          els.vehicleImg.src = imgUrl;
+        }
         if (els.vehicleTitle) {
           els.vehicleTitle.textContent = `${car.brand || ''} ${car.model || ''} ${car.year || ''}`.trim();
         }
@@ -947,7 +959,7 @@
       includeWarranty: Boolean(state.includeWarranty)
     });
 
-    // Actualizar tarjetas de banco y tasa dinámica de Scotiabank (11% con >= 40% de enganche)
+    // Actualizar tarjetas de banco y tasa dinámica de Scotiabank (11.99% con >= 40% de enganche)
     els.bankBtns.forEach((btn) => {
       const bId = btn.getAttribute('data-gcm-full-bank');
       btn.classList.toggle('active', bId === state.bank);
@@ -1564,7 +1576,7 @@
         boxY + 13.5
       );
       doc.text(
-        '• Beneficio Scotiabank: A partir del 40% de enganche, la tasa anual baja al 11.00%.',
+        '• Tasas preferenciales: Scotiabank 11.99% desde 40% de enganche | BBVA tasa preferencial 12.99%.',
         margin + 4,
         boxY + 17
       );

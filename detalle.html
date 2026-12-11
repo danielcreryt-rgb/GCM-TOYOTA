@@ -204,8 +204,14 @@
 <div class="flex flex-col lg:flex-row gap-10 lg:gap-12 items-start">
 <!-- Left Column: Gallery -->
 <div class="w-full lg:w-[58%] space-y-4">
-<div class="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900/5 border border-zinc-200/70 shadow-sm group">
-<img id="main-img" alt="Vehículo seleccionado" class="w-full h-full object-cover transition-opacity duration-200" src=""/>
+<div id="main-img-stage" class="relative rounded-2xl overflow-hidden aspect-[16/10] bg-zinc-900/5 border border-zinc-200/70 shadow-sm group select-none">
+<img id="main-img" alt="Vehículo seleccionado" decoding="async" fetchpriority="high" class="w-full h-full object-cover transition-opacity duration-150" src=""/>
+<div id="main-img-loader" class="pointer-events-none opacity-0 transition-opacity duration-150 absolute inset-0 bg-zinc-950/20 backdrop-blur-[1px] flex items-center justify-center z-10">
+    <div class="bg-zinc-900/80 text-white px-3.5 py-1.5 rounded-full text-[11px] font-headline font-bold tracking-wider flex items-center gap-2 shadow-lg">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#FF5722] animate-spin"></span>
+        <span>Cargando foto...</span>
+    </div>
+</div>
 <!-- Flechas de navegación (visibles en móvil y al pasar el cursor en PC) -->
 <button id="prev-btn" type="button" aria-label="Foto anterior" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 bg-zinc-900/60 hover:bg-zinc-900/80 backdrop-blur-md p-2.5 sm:p-3 rounded-full text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 z-10 shadow-md">
     <span class="material-symbols-outlined text-xl leading-none">chevron_left</span>
@@ -317,7 +323,7 @@
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-600 font-label">1. Elige tu Institución Financiera</label>
-                    <span class="text-xs font-bold text-secondary">Tasa anual: <strong id="gcm-compact-rate" class="text-primary gcm-tabular-nums">14.99%</strong></span>
+                    <span class="text-xs font-bold text-secondary">Tasa anual: <strong id="gcm-compact-rate" class="text-primary gcm-tabular-nums">17.99%</strong></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button type="button" data-gcm-compact-bank="bbva" class="gcm-bank-card active">
@@ -330,8 +336,8 @@
                             </span>
                         </div>
                         <div class="mt-2.5 flex items-baseline justify-between">
-                            <span class="text-[11px] text-zinc-500 font-medium">Tasa anual · Apertura 3%</span>
-                            <span class="text-sm font-black font-headline text-zinc-900 gcm-tabular-nums">14.99%</span>
+                            <span class="text-[11px] text-zinc-500 font-medium">Apertura 3% · Pref. 12.99%</span>
+                            <span class="text-sm font-black font-headline text-zinc-900 gcm-tabular-nums">17.99%</span>
                         </div>
                     </button>
 
@@ -345,7 +351,7 @@
                             </span>
                         </div>
                         <div class="mt-2.5 flex items-baseline justify-between">
-                            <span class="text-[11px] text-zinc-500 font-medium">Apertura 2.5% · 11% con 40% eng.</span>
+                            <span class="text-[11px] text-zinc-500 font-medium">Apertura 2.5% · 11.99% con 40% eng.</span>
                             <span id="gcm-compact-scotia-rate" class="text-sm font-black font-headline text-zinc-900 gcm-tabular-nums">13.99%</span>
                         </div>
                     </button>
@@ -577,14 +583,17 @@
                 const car = doc.data();
                 car.id = doc.id;
 
-                // Normalizar arreglo de imágenes evitando arreglos vacíos o valores nulos
-                const rawImages = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
-                if (rawImages.length === 0 && car.imageMain) {
-                    rawImages.push(car.imageMain);
-                }
-                car.images = rawImages.length > 0 ? rawImages : ['https://via.placeholder.com/800x500?text=Sin+Imagen'];
-
                 const fullTitle = [car.brand, car.model, car.year].filter(Boolean).join(' ');
+
+                // Normalizar galería priorizando imageMain (consistente con Admin y Catálogo) y filtrando placeholders rotos
+                const galleryInfo = window.GCMImage
+                    ? window.GCMImage.getCarGallery(car)
+                    : { urls: (Array.isArray(car.images) && car.images.length ? car.images.filter(Boolean) : [car.imageMain].filter(Boolean)), hasRealPhotos: true };
+                car.images = galleryInfo.urls;
+                if (galleryInfo.coverRaw) {
+                    car.imageMain = galleryInfo.coverRaw;
+                }
+
                 document.querySelector('h1').innerText = fullTitle || 'Vehículo GCM';
                 document.querySelector('title').innerText = `${fullTitle} | GCM AUTOMOTORS`;
 
@@ -693,10 +702,18 @@
                 }
                 
                 const mainImg = document.getElementById('main-img');
+                const mainImgStage = document.getElementById('main-img-stage');
+                const mainImgLoader = document.getElementById('main-img-loader');
                 const counterBadge = document.getElementById('photo-counter-badge');
                 if (mainImg && car.images && car.images[0]) {
-                    mainImg.src = car.images[0];
-                    mainImg.onerror = () => { mainImg.src = 'https://via.placeholder.com/800x500?text=Imagen+No+Disponible'; };
+                    const firstRaw = car.images[0];
+                    mainImg.alt = fullTitle || 'Vehículo GCM';
+                    mainImg.setAttribute('data-raw-src', firstRaw);
+                    mainImg.setAttribute('data-fallback-step', '0');
+                    mainImg.onerror = function() {
+                        if (window.GCMImage) window.GCMImage.handleError(this);
+                    };
+                    mainImg.src = window.GCMImage ? window.GCMImage.optimizeUrl(firstRaw, 1280, 84) : firstRaw;
                 }
 
                 // Dynamic WhatsApp messages per vehicle
@@ -724,7 +741,21 @@
 
                 let currentImgIdx = 0;
                 let isExpanded = false;
+                let activeLoadSeq = 0;
                 const maxInitialThumbs = 5;
+
+                function preloadNeighbors(centerIdx) {
+                    if (!window.GCMImage || !Array.isArray(car.images) || car.images.length <= 1) return;
+                    const total = car.images.length;
+                    const offsets = [1, 2, -1];
+                    offsets.forEach(offset => {
+                        const neighborIdx = (centerIdx + offset + total) % total;
+                        const rawUrl = car.images[neighborIdx];
+                        if (rawUrl) {
+                            window.GCMImage.preloadWithFallback(rawUrl, 1280, 84, fullTitle);
+                        }
+                    });
+                }
 
                 function updateCounter() {
                     if (counterBadge) {
@@ -735,19 +766,37 @@
                     if (nextBtn) nextBtn.classList.toggle('hidden', car.images.length <= 1);
                 }
 
+                function updateThumbSelection() {
+                    if (!thumbGrid) return;
+                    const items = thumbGrid.querySelectorAll('[data-thumb-idx]');
+                    items.forEach(el => {
+                        const idx = Number(el.getAttribute('data-thumb-idx'));
+                        const isTrigger = el.getAttribute('data-thumb-trigger') === '1';
+                        const isActive = (!isTrigger && idx === currentImgIdx);
+                        el.classList.toggle('ring-2', isActive);
+                        el.classList.toggle('ring-[#FF5722]', isActive);
+                        el.classList.toggle('ring-offset-1', isActive);
+                        el.classList.toggle('opacity-80', !isActive);
+                        el.classList.toggle('hover:opacity-100', !isActive);
+                    });
+                }
+
                 function renderGallery() {
-                    if(!thumbGrid) return;
+                    if (!thumbGrid) return;
                     const photos = isExpanded ? car.images : car.images.slice(0, maxInitialThumbs);
                     const remaining = car.images.length - maxInitialThumbs;
+                    const safeAlt = window.GCMImage ? window.GCMImage.escapeAttr(fullTitle || 'Foto GCM') : 'Foto GCM';
 
-                    thumbGrid.innerHTML = photos.map((img, i) => {
+                    thumbGrid.innerHTML = photos.map((rawImg, i) => {
                         const isTrigger = (!isExpanded && i === maxInitialThumbs - 1 && remaining > 0);
                         const action = isTrigger ? `window.toggleGallery(true)` : `window.setMainImage(${i})`;
                         const isActive = (i === currentImgIdx && !isTrigger);
-                        
+                        const thumbSrc = window.GCMImage ? window.GCMImage.optimizeUrl(rawImg, 260, 76) : rawImg;
+                        const safeRaw = window.GCMImage ? window.GCMImage.escapeAttr(rawImg) : rawImg;
+
                         return `
-                            <div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
-                                <img class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300" loading="lazy" src="${img}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250?text=Foto';">
+                            <div data-thumb-idx="${i}" data-thumb-trigger="${isTrigger ? '1' : '0'}" class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
+                                <img alt="${safeAlt}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300" loading="lazy" decoding="async" data-raw-src="${safeRaw}" src="${thumbSrc}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
                                 ${isTrigger ? `
                                     <div class="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white text-[10px] font-bold font-label uppercase tracking-wider gap-0.5">
                                         <span class="material-symbols-outlined text-sm">add_circle</span>
@@ -758,45 +807,116 @@
                         `;
                     }).join('');
 
-                    if(viewLessBtn) {
-                       viewLessBtn.classList.toggle('hidden', !isExpanded);
+                    if (viewLessBtn) {
+                        viewLessBtn.classList.toggle('hidden', !isExpanded);
                     }
                     updateCounter();
                 }
 
                 window.setMainImage = function(idx) {
-                    currentImgIdx = idx;
-                    if(!mainImg) return;
-                    mainImg.style.opacity = '0';
-                    setTimeout(() => {
-                        mainImg.src = car.images[currentImgIdx];
-                        mainImg.style.opacity = '1';
-                    }, 150);
-                    renderGallery();
-                }
+                    if (!Array.isArray(car.images) || car.images.length === 0) return;
+                    const safeIdx = ((idx % car.images.length) + car.images.length) % car.images.length;
+                    if (safeIdx === currentImgIdx && mainImg && mainImg.getAttribute('data-raw-src') === car.images[safeIdx]) {
+                        updateThumbSelection();
+                        return;
+                    }
+
+                    currentImgIdx = safeIdx;
+                    updateCounter();
+                    updateThumbSelection();
+
+                    if (!mainImg) return;
+                    const targetRaw = car.images[currentImgIdx];
+                    const seq = ++activeLoadSeq;
+
+                    let loaderTimer = null;
+                    if (mainImgLoader) {
+                        loaderTimer = setTimeout(() => {
+                            if (seq === activeLoadSeq) {
+                                mainImgLoader.classList.remove('opacity-0');
+                                mainImgLoader.classList.add('opacity-100');
+                            }
+                        }, 140);
+                    }
+
+                    const applyDecodedSrc = (resolvedSrc) => {
+                        if (loaderTimer) clearTimeout(loaderTimer);
+                        if (seq !== activeLoadSeq) return;
+                        if (mainImgLoader) {
+                            mainImgLoader.classList.remove('opacity-100');
+                            mainImgLoader.classList.add('opacity-0');
+                        }
+                        mainImg.setAttribute('data-raw-src', targetRaw);
+                        mainImg.setAttribute('data-fallback-step', resolvedSrc === targetRaw ? '1' : '0');
+                        mainImg.src = resolvedSrc;
+                        preloadNeighbors(currentImgIdx);
+                    };
+
+                    if (window.GCMImage && typeof window.GCMImage.preloadWithFallback === 'function') {
+                        window.GCMImage.preloadWithFallback(targetRaw, 1280, 84, fullTitle).then(applyDecodedSrc);
+                    } else {
+                        applyDecodedSrc(targetRaw);
+                    }
+                };
 
                 window.toggleGallery = function(expand) {
                     isExpanded = expand;
                     renderGallery();
-                }
+                };
 
-                if(viewLessBtn) viewLessBtn.onclick = () => window.toggleGallery(false);
+                if (viewLessBtn) viewLessBtn.onclick = () => window.toggleGallery(false);
 
-                if(nextBtn) {
+                if (nextBtn) {
                     nextBtn.onclick = () => {
-                        currentImgIdx = (currentImgIdx + 1) % car.images.length;
-                        window.setMainImage(currentImgIdx);
+                        window.setMainImage((currentImgIdx + 1) % car.images.length);
                     };
                 }
 
-                if(prevBtn) {
+                if (prevBtn) {
                     prevBtn.onclick = () => {
-                        currentImgIdx = (currentImgIdx - 1 + car.images.length) % car.images.length;
-                        window.setMainImage(currentImgIdx);
+                        window.setMainImage((currentImgIdx - 1 + car.images.length) % car.images.length);
                     };
+                }
+
+                // Deslizamiento táctil (swipe) en móvil sobre la foto principal
+                if (mainImgStage && car.images.length > 1) {
+                    let touchStartX = 0;
+                    let touchStartY = 0;
+                    mainImgStage.addEventListener('touchstart', (e) => {
+                        if (!e.changedTouches || !e.changedTouches[0]) return;
+                        touchStartX = e.changedTouches[0].screenX;
+                        touchStartY = e.changedTouches[0].screenY;
+                    }, { passive: true });
+
+                    mainImgStage.addEventListener('touchend', (e) => {
+                        if (!e.changedTouches || !e.changedTouches[0]) return;
+                        const dx = e.changedTouches[0].screenX - touchStartX;
+                        const dy = e.changedTouches[0].screenY - touchStartY;
+                        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                            if (dx < 0) {
+                                window.setMainImage((currentImgIdx + 1) % car.images.length);
+                            } else {
+                                window.setMainImage((currentImgIdx - 1 + car.images.length) % car.images.length);
+                            }
+                        }
+                    }, { passive: true });
+                }
+
+                // Navegación con flechas del teclado en escritorio
+                if (car.images.length > 1) {
+                    document.addEventListener('keydown', (e) => {
+                        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+                        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                        if (e.key === 'ArrowRight') {
+                            window.setMainImage((currentImgIdx + 1) % car.images.length);
+                        } else if (e.key === 'ArrowLeft') {
+                            window.setMainImage((currentImgIdx - 1 + car.images.length) % car.images.length);
+                        }
+                    });
                 }
 
                 renderGallery();
+                preloadNeighbors(0);
 
 
             // Inicializar Cotizador Compacto GCM conectado al motor matemático único
@@ -824,11 +944,15 @@
                     const relPrice = Number(c.price) || 0;
                     const relOldPrice = Number(c.oldPrice) || 0;
                     const hasOffer = relOldPrice > relPrice;
-                    const relImg = (Array.isArray(c.images) && c.images[0]) ? c.images[0] : (c.imageMain || 'https://via.placeholder.com/600x400?text=GCM');
+                    const relGallery = window.GCMImage ? window.GCMImage.getCarGallery(c) : { urls: [(Array.isArray(c.images) && c.images[0]) || c.imageMain || ''] };
+                    const relRawImg = relGallery.urls[0] || '';
+                    const relImg = window.GCMImage ? window.GCMImage.optimizeUrl(relRawImg, 640, 80) : relRawImg;
+                    const relSafeRaw = window.GCMImage ? window.GCMImage.escapeAttr(relRawImg) : relRawImg;
+                    const relAlt = window.GCMImage ? window.GCMImage.escapeAttr(`${c.brand || ''} ${c.model || ''}`.trim()) : `${c.brand || ''} ${c.model || ''}`;
                     return `
                     <div class="group cursor-pointer bg-white rounded-2xl p-3.5 border border-zinc-200/80 shadow-sm hover:shadow-md transition-all" onclick="window.location.href='detalle.html?id=${c.id}'">
                         <div class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container mb-3.5">
-                            <img alt="${c.brand || ''} ${c.model || ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" src="${relImg}" onerror="this.onerror=null; this.src='https://via.placeholder.com/600x400?text=GCM';"/>
+                            <img alt="${relAlt}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" data-raw-src="${relSafeRaw}" src="${relImg}" onerror="window.GCMImage && window.GCMImage.handleError(this)"/>
                             ${hasOffer ? `<div class="absolute top-3 left-3 bg-primary/90 text-on-primary backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-md">Precio Especial</div>` : ''}
                         </div>
                         <div class="px-1 pb-1">

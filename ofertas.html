@@ -271,12 +271,12 @@
             <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200/70 text-center">
                 <p class="text-[#B02F00] text-3xl font-headline font-black">13.99<span class="text-lg">%</span></p>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-800 mt-1">Tasa Scotiabank</p>
-                <p class="text-[10px] text-zinc-500 mt-0.5">Fija anual referencial</p>
+                <p class="text-[10px] text-emerald-700 font-bold mt-0.5">11.99% desde 40% eng.</p>
             </div>
             <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200/70 text-center">
-                <p class="text-[#B02F00] text-3xl font-headline font-black">14.99<span class="text-lg">%</span></p>
+                <p class="text-[#B02F00] text-3xl font-headline font-black">17.99<span class="text-lg">%</span></p>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-800 mt-1">Tasa BBVA</p>
-                <p class="text-[10px] text-zinc-500 mt-0.5">Fija anual referencial</p>
+                <p class="text-[10px] text-emerald-700 font-bold mt-0.5">Preferencial 12.99%</p>
             </div>
             <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-200/70 text-center">
                 <p class="text-[#B02F00] text-3xl font-headline font-black">24<span class="text-base ml-0.5">Meses</span></p>
@@ -428,11 +428,18 @@
                 return;
             }
 
-            grid.innerHTML = offers.map(car => {
+            grid.innerHTML = offers.map((car, idx) => {
                 const kmText = formatKm(car.km ?? car.mileage);
                 const transText = (car.transmission && car.transmission !== 'N/A') ? car.transmission : null;
                 const monthlyEst = getEstimatedMonthly(car);
-                const imgSrc = (car.images && car.images[0]) ? car.images[0] : (car.imageMain || '');
+                const gallery = window.GCMImage
+                    ? window.GCMImage.getCarGallery(car)
+                    : { urls: [(car.imageMain || (car.images && car.images[0]) || '')] };
+                const rawImg = gallery.urls[0] || '';
+                const imgSrc = window.GCMImage ? window.GCMImage.optimizeUrl(rawImg, 680, 80) : rawImg;
+                const safeRaw = window.GCMImage ? window.GCMImage.escapeAttr(rawImg) : rawImg;
+                const safeAlt = window.GCMImage ? window.GCMImage.escapeAttr(`${car.brand || ''} ${car.model || ''} ${car.year || ''}`.trim()) : `${car.brand || ''} ${car.model || ''}`;
+                const loadAttrs = idx < 3 ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
                 const price = Number(car.price) || 0;
                 const oldPrice = Number(car.oldPrice) || 0;
                 const savings = oldPrice > price ? (oldPrice - price) : 0;
@@ -440,7 +447,7 @@
                 return `
                 <article class="group cursor-pointer flex flex-col h-full bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 border border-zinc-200/80" onclick="window.location.href='detalle.html?id=${car.id}'">
                     <div class="relative aspect-[16/10] overflow-hidden bg-zinc-100">
-                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" src="${imgSrc}" alt="${car.brand || ''} ${car.model || ''}" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x500?text=GCM+Automotors';">
+                        <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" ${loadAttrs} data-raw-src="${safeRaw}" src="${imgSrc}" alt="${safeAlt}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
                         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         <div class="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
                             <span class="bg-[#FF5722] text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest shadow-md inline-flex items-center gap-1">
