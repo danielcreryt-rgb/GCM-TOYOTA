@@ -6,6 +6,8 @@
 <title>Detalles | GCM AUTOMOTORS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://i.ibb.co" crossorigin>
+<link rel="dns-prefetch" href="https://i.ibb.co">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
@@ -101,8 +103,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
     <!-- GCM Finance System -->
     <link rel="stylesheet" href="gcm-finance.css"/>
-    <script src="gcm-finance.js"></script>
-    <script src="gcm-financiamiento-ui.js"></script>
+    <script src="gcm-finance.js?v=20261211"></script>
+    <script src="gcm-financiamiento-ui.js?v=20261211"></script>
 </head>
 <body class="bg-surface font-body text-on-surface">
 <!-- TopNavBar Unificado GCM -->
@@ -710,10 +712,13 @@
                     mainImg.alt = fullTitle || 'Vehículo GCM';
                     mainImg.setAttribute('data-raw-src', firstRaw);
                     mainImg.setAttribute('data-fallback-step', '0');
+                    mainImg.onload = function() {
+                        if (window.GCMImage) window.GCMImage.markLoaded(firstRaw);
+                    };
                     mainImg.onerror = function() {
                         if (window.GCMImage) window.GCMImage.handleError(this);
                     };
-                    mainImg.src = window.GCMImage ? window.GCMImage.optimizeUrl(firstRaw, 1280, 84) : firstRaw;
+                    mainImg.src = window.GCMImage ? window.GCMImage.optimizeUrl(firstRaw) : firstRaw;
                 }
 
                 // Dynamic WhatsApp messages per vehicle
@@ -744,17 +749,13 @@
                 let activeLoadSeq = 0;
                 const maxInitialThumbs = 5;
 
-                function preloadNeighbors(centerIdx) {
+                function preloadNextNeighbor(centerIdx) {
                     if (!window.GCMImage || !Array.isArray(car.images) || car.images.length <= 1) return;
-                    const total = car.images.length;
-                    const offsets = [1, 2, -1];
-                    offsets.forEach(offset => {
-                        const neighborIdx = (centerIdx + offset + total) % total;
-                        const rawUrl = car.images[neighborIdx];
-                        if (rawUrl) {
-                            window.GCMImage.preloadWithFallback(rawUrl, 1280, 84, fullTitle);
-                        }
-                    });
+                    const nextIdx = (centerIdx + 1) % car.images.length;
+                    const nextRaw = car.images[nextIdx];
+                    if (nextRaw && typeof window.GCMImage.enqueueBackgroundPreload === 'function') {
+                        window.GCMImage.enqueueBackgroundPreload(nextRaw, fullTitle);
+                    }
                 }
 
                 function updateCounter() {
@@ -791,12 +792,14 @@
                         const isTrigger = (!isExpanded && i === maxInitialThumbs - 1 && remaining > 0);
                         const action = isTrigger ? `window.toggleGallery(true)` : `window.setMainImage(${i})`;
                         const isActive = (i === currentImgIdx && !isTrigger);
-                        const thumbSrc = window.GCMImage ? window.GCMImage.optimizeUrl(rawImg, 260, 76) : rawImg;
                         const safeRaw = window.GCMImage ? window.GCMImage.escapeAttr(rawImg) : rawImg;
+                        const alreadyReady = (i === 0) || !window.GCMImage || window.GCMImage.isLoaded(rawImg);
+                        const initialSrc = alreadyReady ? safeRaw : window.GCMImage.TRANSPARENT_PIXEL;
+                        const deferredAttr = alreadyReady ? '' : `data-deferred-src="${safeRaw}"`;
 
                         return `
-                            <div data-thumb-idx="${i}" data-thumb-trigger="${isTrigger ? '1' : '0'}" class="relative rounded-xl overflow-hidden aspect-[16/10] bg-surface-container cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
-                                <img alt="${safeAlt}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300" loading="lazy" decoding="async" data-raw-src="${safeRaw}" src="${thumbSrc}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
+                            <div data-thumb-idx="${i}" data-thumb-trigger="${isTrigger ? '1' : '0'}" class="relative rounded-xl overflow-hidden aspect-[16/10] bg-zinc-200/80 ${alreadyReady ? '' : 'animate-pulse'} cursor-pointer group/thumb shadow-sm transition-all ${isActive ? 'ring-2 ring-[#FF5722] ring-offset-1' : 'opacity-80 hover:opacity-100'}" onclick="${action}">
+                                <img alt="${safeAlt}" class="w-full h-full object-cover ${alreadyReady ? '' : 'opacity-0'} group-hover/thumb:scale-105 transition-all duration-300" decoding="async" data-raw-src="${safeRaw}" ${deferredAttr} src="${initialSrc}" onerror="window.GCMImage && window.GCMImage.handleError(this)">
                                 ${isTrigger ? `
                                     <div class="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white text-[10px] font-bold font-label uppercase tracking-wider gap-0.5">
                                         <span class="material-symbols-outlined text-sm">add_circle</span>
@@ -806,6 +809,10 @@
                             </div>
                         `;
                     }).join('');
+
+                    if (window.GCMImage && typeof window.GCMImage.hydrateThumbGrid === 'function') {
+                        window.GCMImage.hydrateThumbGrid(thumbGrid, fullTitle);
+                    }
 
                     if (viewLessBtn) {
                         viewLessBtn.classList.toggle('hidden', !isExpanded);
@@ -829,6 +836,18 @@
                     const targetRaw = car.images[currentImgIdx];
                     const seq = ++activeLoadSeq;
 
+                    if (window.GCMImage && window.GCMImage.isLoaded(targetRaw)) {
+                        if (mainImgLoader) {
+                            mainImgLoader.classList.remove('opacity-100');
+                            mainImgLoader.classList.add('opacity-0');
+                        }
+                        mainImg.setAttribute('data-raw-src', targetRaw);
+                        mainImg.setAttribute('data-fallback-step', '0');
+                        mainImg.src = targetRaw;
+                        preloadNextNeighbor(currentImgIdx);
+                        return;
+                    }
+
                     let loaderTimer = null;
                     if (mainImgLoader) {
                         loaderTimer = setTimeout(() => {
@@ -836,7 +855,7 @@
                                 mainImgLoader.classList.remove('opacity-0');
                                 mainImgLoader.classList.add('opacity-100');
                             }
-                        }, 140);
+                        }, 130);
                     }
 
                     const applyDecodedSrc = (resolvedSrc) => {
@@ -847,13 +866,26 @@
                             mainImgLoader.classList.add('opacity-0');
                         }
                         mainImg.setAttribute('data-raw-src', targetRaw);
-                        mainImg.setAttribute('data-fallback-step', resolvedSrc === targetRaw ? '1' : '0');
+                        mainImg.setAttribute('data-fallback-step', '0');
                         mainImg.src = resolvedSrc;
-                        preloadNeighbors(currentImgIdx);
+
+                        // Si su miniatura aún estaba en cola, revelarla de inmediato usando la misma foto ya descargada
+                        if (thumbGrid) {
+                            const matchingThumb = thumbGrid.querySelector(`[data-thumb-idx="${currentImgIdx}"] img[data-deferred-src]`);
+                            if (matchingThumb) {
+                                matchingThumb.removeAttribute('data-deferred-src');
+                                matchingThumb.src = resolvedSrc;
+                                matchingThumb.classList.remove('opacity-0');
+                                if (matchingThumb.parentElement) {
+                                    matchingThumb.parentElement.classList.remove('animate-pulse');
+                                }
+                            }
+                        }
+                        preloadNextNeighbor(currentImgIdx);
                     };
 
                     if (window.GCMImage && typeof window.GCMImage.preloadWithFallback === 'function') {
-                        window.GCMImage.preloadWithFallback(targetRaw, 1280, 84, fullTitle).then(applyDecodedSrc);
+                        window.GCMImage.preloadWithFallback(targetRaw, 0, 0, fullTitle).then(applyDecodedSrc);
                     } else {
                         applyDecodedSrc(targetRaw);
                     }
@@ -916,7 +948,6 @@
                 }
 
                 renderGallery();
-                preloadNeighbors(0);
 
 
             // Inicializar Cotizador Compacto GCM conectado al motor matemático único

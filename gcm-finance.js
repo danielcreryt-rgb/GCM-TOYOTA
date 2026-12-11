@@ -1696,15 +1696,21 @@
 
 /**
  * ============================================================================
- * GCM AUTOMOTORS — MOTOR COMPARTIDO DE OPTIMIZACIÓN Y RESPALDO DE IMÁGENES
+ * GCM AUTOMOTORS — MOTOR COMPARTIDO DE CARGA DIRECTA Y FLUIDEZ DE IMÁGENES
  * ============================================================================
- * - Acelera fotos pesadas de ImgBB (PNG/JPG de 2–4 MB -> WebP de ~120 KB vía CDN)
- *   sin tocar ni requerir resubir ninguna foto existente en Firebase Firestore.
+ * - Carga 100% directa desde ImgBB (sin proxies externos que ImgBB bloquee con
+ *   pantallas azules de "service unavailable" y reutilizando la misma URL en caché
+ *   entre Catálogo, Foto Principal y Miniaturas).
+ * - Cola inteligente de concurrencia controlada (máx. 3 descargas simultáneas)
+ *   para que al abrir "+15 fotos" no se sature ImgBB ni el internet del cliente,
+ *   dando siempre prioridad máxima a la foto grande seleccionada.
  * - Unifica la foto de portada (priorizando `imageMain` igual que el Panel Admin).
- * - Respaldo automático en cascada: CDN WebP -> URL original directa -> SVG GCM.
  */
 (function initGCMImageEngine(root) {
   if (!root || root.GCMImage) return;
+
+  const TRANSPARENT_PIXEL =
+    'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
   function isPlaceholderUrl(url) {
     if (!url || typeof url !== 'string') return true;
@@ -1805,17 +1811,31 @@
     };
   }
 
-  function optimizeUrl(rawUrl, width, quality) {
+  /**
+   * Devuelve la URL directa original (sin pasar por wsrv.nl ni proxies externos)
+   * para evitar bloqueos de ImgBB ("service unavailable") y compartir 100% de caché.
+   */
+  function optimizeUrl(rawUrl) {
     if (!rawUrl || typeof rawUrl !== 'string') return getPlaceholderSvg();
     const trimmed = rawUrl.trim();
     if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
     if (isPlaceholderUrl(trimmed)) return getPlaceholderSvg();
-    if (!/^https?:\/\//i.test(trimmed)) return trimmed;
-    if (/wsrv\.nl/i.test(trimmed)) return trimmed;
+    return trimmed;
+  }
 
-    const w = Number(width) > 0 ? Math.round(Number(width)) : 800;
-    const q = Number(quality) > 0 ? Math.round(Number(quality)) : 82;
-    return `https://wsrv.nl/?url=${encodeURIComponent(trimmed)}&w=${w}&q=${q}&output=webp&we=1`;
+  const loadedUrls = new Set();
+  const inFlightMap = new Map();
+
+  function markLoaded(url) {
+    if (url && typeof url === 'string' && !url.startsWith('data:image/gif')) {
+      loadedUrls.add(url.trim());
+    }
+  }
+
+  function isLoaded(url) {
+    if (!url || typeof url !== 'string') return false;
+    const t = url.trim();
+    return t.startsWith('data:') || loadedUrls.has(t);
   }
 
   function handleError(imgEl) {
@@ -1824,9 +1844,13 @@
     const raw = imgEl.getAttribute('data-raw-src') || '';
     const label = imgEl.getAttribute('alt') || '';
 
-    if (step === 0 && raw && !isPlaceholderUrl(raw) && imgEl.src !== raw) {
+    // Un reintento directo con pequeña pausa por si ImgBB tuvo hipo momentáneo
+    if (step === 0 && raw && !isPlaceholderUrl(raw)) {
       imgEl.setAttribute('data-fallback-step', '1');
-      imgEl.src = raw;
+      setTimeout(() => {
+        const sep = raw.indexOf('?') === -1 ? '?' : '&';
+        imgEl.src = `${raw}${sep}_ retry=1`.replace(/\s+/g, '');
+      }, 450);
       return;
     }
 
@@ -1835,9 +1859,7 @@
     imgEl.src = getPlaceholderSvg(label);
   }
 
-  const preloadCache = new Map();
-
-  function preloadWithFallback(rawUrl, width, quality, label, timeoutMs) {
+  function loadSingleDirect(rawUrl, label, isHighPriority) {
     const cleanRaw = typeof rawUrl === 'string' ? rawUrl.trim() : '';
     if (!cleanRaw || isPlaceholderUrl(cleanRaw)) {
       return Promise.resolve(getPlaceholderSvg(label));
@@ -1845,65 +1867,143 @@
     if (cleanRaw.startsWith('data:') || cleanRaw.startsWith('blob:')) {
       return Promise.resolve(cleanRaw);
     }
-
-    const cacheKey = `${cleanRaw}|${width || 1280}`;
-    if (preloadCache.has(cacheKey)) {
-      return preloadCache.get(cacheKey);
+    if (loadedUrls.has(cleanRaw)) {
+      return Promise.resolve(cleanRaw);
+    }
+    if (inFlightMap.has(cleanRaw)) {
+      return inFlightMap.get(cleanRaw);
     }
 
-    const maxWait = Number(timeoutMs) > 0 ? Number(timeoutMs) : 9000;
-    const optimized = optimizeUrl(cleanRaw, width || 1280, quality || 84);
+    if (isHighPriority) {
+      highPriorityActive++;
+    }
 
-    const tryLoad = (srcToLoad, waitMs) =>
+    const attemptFetch = (srcToLoad) =>
       new Promise((resolve, reject) => {
         const probe = new Image();
-        let finished = false;
-        const timer = setTimeout(() => {
-          if (finished) return;
-          finished = true;
-          probe.onload = null;
-          probe.onerror = null;
-          reject(new Error('timeout'));
-        }, waitMs);
-
         probe.decoding = 'async';
         probe.onload = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
+          markLoaded(cleanRaw);
           if (typeof probe.decode === 'function') {
-            probe.decode().then(() => resolve(srcToLoad)).catch(() => resolve(srcToLoad));
+            probe.decode().then(() => resolve(cleanRaw)).catch(() => resolve(cleanRaw));
           } else {
-            resolve(srcToLoad);
+            resolve(cleanRaw);
           }
         };
-        probe.onerror = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
-          reject(new Error('error'));
-        };
+        probe.onerror = () => reject(new Error('img_error'));
         probe.src = srcToLoad;
       });
 
-    const promise = tryLoad(optimized, maxWait)
-      .catch(() => (optimized !== cleanRaw ? tryLoad(cleanRaw, maxWait) : Promise.reject(new Error('failed'))))
-      .catch(() => {
-        preloadCache.delete(cacheKey);
-        return getPlaceholderSvg(label);
+    const p = attemptFetch(cleanRaw)
+      .catch(
+        () =>
+          new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const sep = cleanRaw.indexOf('?') === -1 ? '?' : '&';
+              attemptFetch(`${cleanRaw}${sep}_r=1`).then(resolve).catch(reject);
+            }, 500);
+          })
+      )
+      .catch(() => getPlaceholderSvg(label))
+      .finally(() => {
+        inFlightMap.delete(cleanRaw);
+        if (isHighPriority) {
+          highPriorityActive = Math.max(0, highPriorityActive - 1);
+          pumpThumbQueue();
+        }
       });
 
-    preloadCache.set(cacheKey, promise);
-    return promise;
+    inFlightMap.set(cleanRaw, p);
+    return p;
+  }
+
+  // Cola controlada de miniaturas: máx. 3 simultáneas a ImgBB para evitar saturación y bloqueos
+  const MAX_CONCURRENT_THUMBS = 3;
+  let activeThumbs = 0;
+  let highPriorityActive = 0;
+  let thumbQueue = [];
+
+  function pumpThumbQueue() {
+    if (highPriorityActive > 0 && activeThumbs >= 1) return;
+    while (activeThumbs < MAX_CONCURRENT_THUMBS && thumbQueue.length > 0) {
+      const task = thumbQueue.shift();
+      if (!task) continue;
+
+      if (task.imgEl && !task.imgEl.isConnected) {
+        continue;
+      }
+
+      const raw = task.rawUrl;
+      if (isLoaded(raw)) {
+        if (task.imgEl) applyThumbResolved(task.imgEl, raw);
+        continue;
+      }
+
+      activeThumbs++;
+      loadSingleDirect(raw, task.label, false)
+        .then((resolvedSrc) => {
+          if (task.imgEl && task.imgEl.isConnected) {
+            applyThumbResolved(task.imgEl, resolvedSrc);
+          }
+        })
+        .finally(() => {
+          activeThumbs = Math.max(0, activeThumbs - 1);
+          pumpThumbQueue();
+        });
+    }
+  }
+
+  function applyThumbResolved(imgEl, resolvedSrc) {
+    imgEl.removeAttribute('data-deferred-src');
+    imgEl.src = resolvedSrc;
+    imgEl.classList.remove('opacity-0');
+    if (imgEl.parentElement) {
+      imgEl.parentElement.classList.remove('animate-pulse');
+    }
+  }
+
+  function hydrateThumbGrid(gridEl, label) {
+    if (!gridEl) return;
+    // Limpiar tareas huérfanas de renders anteriores
+    thumbQueue = thumbQueue.filter((t) => t.imgEl && t.imgEl.isConnected);
+    const deferredImgs = gridEl.querySelectorAll('img[data-deferred-src]');
+    deferredImgs.forEach((imgEl) => {
+      const rawUrl = imgEl.getAttribute('data-deferred-src');
+      if (!rawUrl) return;
+      if (isLoaded(rawUrl)) {
+        applyThumbResolved(imgEl, rawUrl);
+      } else {
+        thumbQueue.push({ imgEl, rawUrl, label: label || imgEl.getAttribute('alt') || '' });
+      }
+    });
+    pumpThumbQueue();
+  }
+
+  function enqueueBackgroundPreload(rawUrl, label) {
+    if (!rawUrl || isPlaceholderUrl(rawUrl) || isLoaded(rawUrl)) return;
+    const alreadyQueued = thumbQueue.some((t) => !t.imgEl && t.rawUrl === rawUrl);
+    if (!alreadyQueued) {
+      thumbQueue.push({ imgEl: null, rawUrl, label: label || '' });
+      pumpThumbQueue();
+    }
+  }
+
+  function preloadWithFallback(rawUrl, _width, _quality, label) {
+    return loadSingleDirect(rawUrl, label, true);
   }
 
   root.GCMImage = {
+    TRANSPARENT_PIXEL,
     isPlaceholderUrl,
     escapeAttr,
     getPlaceholderSvg,
     getCarGallery,
     optimizeUrl,
+    markLoaded,
+    isLoaded,
     handleError,
+    hydrateThumbGrid,
+    enqueueBackgroundPreload,
     preloadWithFallback
   };
 })(typeof window !== 'undefined' ? window : this);
